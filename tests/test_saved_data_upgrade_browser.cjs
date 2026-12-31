@@ -147,6 +147,8 @@ const only = process.argv[2]; // optional: run a single release, e.g. v0.20.5
   await page.locator('#deckList .deck-row').first().click();
   await page.locator('#soloBtn').click();
   await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length);
+  // curView normalizes the saved layout during the first scheduled table render.
+  await page.locator('#myHand .card').first().waitFor({ state: 'visible' });
   assert.ok(['side', 'grid'].includes(await page.evaluate(() => CT.S.view)), 'a removed layout falls back to Sidebar or Grid');
   await page.ctx.close();
 

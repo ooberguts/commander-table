@@ -52,6 +52,11 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
         assert.equal(await page.locator('.tut-ghost [data-iid]').count(), 0, 'the shadow is not a real card');
         await ring().first().dblclick();
       }
+      else if (id === 'pay') {
+        const ids = (await snap()).paymentIids;
+        assert.ok(ids.length);
+        for (const iid of ids) await page.locator(`.card[data-iid="${iid}"]:visible`).first().click();
+      }
       else if (id === 'tap1') { await settle(); await ring().first().click(); }
       else if (id === 'pass1' || id === 'pass2') { await page.locator('[data-a="pass"]').click(); }
       else if (id === 'untap2' || id === 'untap3') { await page.locator('[data-a="untapall"]').click(); }
@@ -76,7 +81,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
       catch (e) { assert.fail('stuck on step ' + id + ' with ' + JSON.stringify(await snap())); }
     }
     assert.equal(await stepId(), 'finish', 'reached the last tip; steps seen: ' + [...seen].join(','));
-    for (const must of ['land1', 'tap1', 'pass1', 'untap2', 'draw2', 'land2', 'cast', 'sick', 'pass2', 'draw3', 'attack', 'arrow', 'damage', 'graveyard']) assert.ok(seen.has(must), 'the lesson showed ' + must);
+    for (const must of ['land1', 'tap1', 'pass1', 'untap2', 'draw2', 'land2', 'pay', 'cast', 'sick', 'pass2', 'draw3', 'attack', 'arrow', 'damage', 'graveyard']) assert.ok(seen.has(must), 'the lesson showed ' + must);
     const end = await snap();
     assert.equal(end.oppLife, 19, 'the stand-in lost a life from the damage step');
     assert.equal(end.graveyard, 1, 'a card is in the graveyard');
