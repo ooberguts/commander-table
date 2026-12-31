@@ -324,6 +324,66 @@ for (const d of Object.values(cards)) {
   assert.ok(s.players.every(p => Number.isFinite(p.life)));
 }
 
+{
+  const s = field(), me = s.players[0];
+  assert.equal(D.previewCombat(s), null);
+  assert.deepEqual(D.payment(me, 1, 'W'), [me.lands.find(c => c.name === 'Plains')]);
+  me.life = 5;
+  const elf = creature(s, 0, 'Willow Elf');
+  block(s, creature(s, 1, 'Centaur Courser'), creature(s, 1, 'Nessian Courser'));
+  const before = JSON.stringify(s);
+  const danger = D.previewCombat(s);
+  assert.deepEqual(danger.life, [-1, 20]);
+  assert.equal(danger.winner, 1);
+  const choice = D.suggest(s);
+  assert.equal(choice.kind, 'block', 'prevent combined lethal even though neither attacker is lethal alone');
+  assert.equal(JSON.stringify(s), before, 'prediction and suggestions leave the game untouched');
+  D.act(s, choice);
+  const safe = D.previewCombat(s);
+  assert.deepEqual(safe.lost, [[elf.id], []]);
+  assert.equal(safe.winner, null);
+  assert.deepEqual(safe.delta, [-3, 0]);
+  advance(s);
+  assert.deepEqual(D.previewCombat(s), safe);
+  advance(s);
+  assert.equal(me.life, safe.life[0]);
+}
+{
+  const s = field();
+  const a = creature(s, 1, 'Boggart Brute');
+  const b = creature(s, 0, 'Willow Elf');
+  creature(s, 0, 'Willow Elf');
+  block(s, a);
+  use(s, 'block', b.id, a.id);
+  assert.equal(D.previewCombat(s), null, 'one blocker against menace cannot be confirmed');
+  D.act(s, D.suggest(s));
+  assert.deepEqual(D.previewCombat(s).delta, [0, 0]);
+}
+{
+  const s = field();
+  const a = creature(s, 1, 'Wildwood Patrol'), b = creature(s, 0, "Malcator's Watcher");
+  block(s, a);
+  use(s, 'block', b.id, a.id);
+  s.players[0].library = new Proxy([{}], { get(target, k) {
+    assert.equal(k, 'length', 'forecast may only read library size');
+    return target.length;
+  } });
+  Object.defineProperty(s.players[1], 'hand', { get() { throw new Error('hidden hand'); } });
+  assert.deepEqual(D.previewCombat(s).delta, [-3, 0]);
+  s.players[0].library = [];
+  assert.equal(D.previewCombat(s).winner, 1, 'Watcher must draw even with no cards left');
+}
+{
+  const s = field();
+  creature(s, 0, 'Fencing Ace').gained = ['trample'];
+  advance(s); use(s, 'all');
+  assert.deepEqual(D.previewCombat(s).delta, [0, -2], 'attack forecast assumes no blockers');
+  advance(s);
+  const result = D.previewCombat(s);
+  advance(s);
+  assert.deepEqual(result.life, s.players.map(p => p.life));
+}
+
 function verify(s) {
   const all = s.players.flatMap(p => [...p.hand, ...p.library, ...p.lands, ...p.creatures, ...p.creatures.flatMap(c => c.auras), ...p.graveyard, ...p.exile]);
   assert.equal(all.length, 80);

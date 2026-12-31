@@ -11,10 +11,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - Play a complete Jumpstart game against a local computer from `duel.html`. The ten teaching packs, card explanations and table backgrounds work offline.
 - Follow guided moves, switch to light hints or free play, inspect legal actions and targets, undo a move and resume an unfinished game.
-- The full table links to the offline game and carries a selected pair of teaching packs into setup.
+- The full table carries two selected teaching packs and your help setting into offline setup.
+- Choose Sidebar, Grid or Stage in computer duels. Change the playmat and card backs without changing the full table.
+- Drag cards to play or block. Hover to see which lands would pay for a spell, then inspect the highlighted words.
+- Preview combat damage, projected life totals and creature losses before resolving combat.
 
 ### Changed
 - Adjusted teaching lists after simulated matchups showed an advantage for white and a disadvantage for blue. The [balance report](docs/JUMPSTART-BALANCE.md#offline-matchups) explains how to reproduce the comparison.
+
+### Fixed
+- Guided blocking now checks whether multiple attackers would deal lethal damage together.
 
 ## [0.130.0] - 2026-12-30
 
@@ -1014,7 +1020,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
 [Unreleased]: https://github.com/ooberguts/commander-table/commits/main
-[0.130.0]: https://github.com/ooberguts/commander-table/compare/c0812b6...main
+[0.131.0]: https://github.com/ooberguts/commander-table/compare/959671c...HEAD
+[0.130.0]: https://github.com/ooberguts/commander-table/compare/c0812b6...959671c
 [0.129.0]: https://github.com/ccall1212/commander-table/compare/v0.128.0...v0.129.0
 [0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0

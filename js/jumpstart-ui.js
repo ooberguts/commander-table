@@ -51,7 +51,7 @@
         <option value="hints"${mode === 'hints' ? ' selected' : ''}>Light hints</option>
         <option value="free"${mode === 'free' ? ' selected' : ''}>Free play</option></select></label>`;
     function helpSummary(mode) {
-      if (mode === 'guided') return 'Follow highlights for three solo turns. With friends, you get light hints.';
+      if (mode === 'guided') return 'Follow highlighted moves in solo play. With friends, you get light hints.';
       if (mode === 'hints') return 'Play at your pace with reminders for draws, lands and new creatures.';
       return 'No prompts. You can still open the guide at any time.';
     }
@@ -154,10 +154,12 @@
             <button type="button" id="packList">View deck</button>
           </div>
           <div class="js-start">
-            <a href="duel.html" class="vs-computer" id="packComputer">Play computer · Offline</a>
             ${helpMenu('packTips', tips)}<p id="helpSummary">${helpSummary(tips)}</p>
+            <div class="js-practice">
+              <button type="button" id="packUse" class="${room ? '' : 'primary'}">Practice solo<small></small></button>
+              <a href="duel.html" class="vs-computer" id="packComputer">Play computer<small></small></a>
+            </div>
             <input type="text" id="packName" aria-label="Player name" placeholder="Your name (optional)" maxlength="24" value="${esc(name.value)}">
-            <button type="button" id="packUse" class="${room ? '' : 'primary'}">Practice solo</button>
             <button type="button" id="packPlay">Host a game</button>
             <div class="js-join"><input id="packRoom" autocomplete="off" placeholder="Room code" aria-label="Room code or invite link" value="${esc(room)}">
               <button type="button" id="packJoin" class="${room ? 'primary' : ''}">Join</button></div>
@@ -175,8 +177,11 @@
         const current = selected(), full = current.length === 2;
         const local = $(el, '#packComputer');
         const teaching = full && current.every(p => p.set === 'LEARN');
-        local.href = teaching ? 'duel.html?packs=' + encodeURIComponent(chosen.join(',')) : 'duel.html';
-        local.textContent = teaching ? 'Play computer with this deck' : 'Play computer · Teaching packs';
+        const mode = $(el, '#packTips').value;
+        local.href = 'duel.html?help=' + mode + (teaching ? '&packs=' + encodeURIComponent(chosen.join(',')) : '');
+        $(local, 'small').textContent = teaching ? 'Full duel · this deck' : current.some(p => p.set !== 'LEARN') ?
+          'Pick teaching packs' : 'Teaching packs';
+        $(el, '#packUse small').textContent = mode === 'guided' ? '3 guided turns' : 'Stand-in opponent';
         grid.querySelectorAll('.pack-tile').forEach(b => {
           const active = chosen.includes(b.dataset.pack);
           b.classList.toggle('on', active);
@@ -278,7 +283,7 @@
           cardList(packLabel(p), p.cards, p.blurb || picks[p.id]?.blurb);
         } else if (b.id === 'packList') cardList(Deck.packsName(selected()), selected().flatMap(p => p.cards));
       });
-      $(el, '#packTips').onchange = e => { $(el, '#helpSummary').textContent = helpSummary(e.target.value); };
+      $(el, '#packTips').onchange = e => { selection(); $(el, '#helpSummary').textContent = helpSummary(e.target.value); };
       // A mirror gives both seats the same cards. The second match keeps the
       // same costs and number of colors while giving the players different plans.
       $(el, '#packMatch').onclick = () => {

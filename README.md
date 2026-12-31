@@ -12,9 +12,15 @@ Extract the folder, double-click **`duel.html`** and press **Play computer**. Th
 
 **Guided moves** highlights a choice and lets you take it with one click. **Light hints** gives reminders. **Free play** keeps the legal choices and glossary available. You can switch during a game. Undo a move or resume an unfinished game in the same browser.
 
-| Choose a matchup | Decide what to do before damage |
+[![Jumpstart computer duel in Sidebar with the defending creature connected to the attacker](docs/screenshots/jumpstart-duel.jpg)](docs/screenshots/jumpstart-duel.jpg)
+
+| Choose a matchup | See which lands pay for a spell |
 | --- | --- |
-| [![Ten offline packs grouped by color](docs/screenshots/jumpstart-computer.jpg)](docs/screenshots/jumpstart-computer.jpg) | [![The offline duel during combat with the guided move and game history](docs/screenshots/jumpstart-duel.jpg)](docs/screenshots/jumpstart-duel.jpg) |
+| [![Ten offline packs grouped by color](docs/screenshots/jumpstart-computer.jpg)](docs/screenshots/jumpstart-computer.jpg) | [![A spell preview highlights the Plains and Forest it would tap](docs/screenshots/jumpstart-payment.jpg)](docs/screenshots/jumpstart-payment.jpg) |
+| **Defend in Grid** | **Check the damage before committing** |
+| [![An incoming attack on a custom playmat](docs/screenshots/jumpstart-grid.jpg)](docs/screenshots/jumpstart-grid.jpg) | [![Combat preview explains a trade between two creatures](docs/screenshots/jumpstart-preview.jpg)](docs/screenshots/jumpstart-preview.jpg) |
+| **Face your opponent in Stage** | **Explore a word on a card** |
+| [![Stacked boards in Stage](docs/screenshots/jumpstart-stage.jpg)](docs/screenshots/jumpstart-stage.jpg) | [![The Power definition with links to related rules](docs/screenshots/jumpstart-definition.jpg)](docs/screenshots/jumpstart-definition.jpg) |
 
 The computer uses the ten teaching lists. Practice duels prepare both opening hands, pay mana and assign damage automatically, and simplify spell timing. See [practice rules](docs/GUIDE.md#play-against-the-computer) and [simulation results](docs/JUMPSTART-BALANCE.md#offline-matchups).
 

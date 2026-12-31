@@ -37,22 +37,22 @@ The most direct comparison is still the **Same as yours** option. It puts the sa
 
 To compare different decks, we ran 24,300 seeded games using the [offline simulator](../tools/compare-duels.cjs). Each of the 45 decks faced all 45 decks, including itself, 12 times in each seat. The first seat followed the suggested moves and the second used the computer's strategy. The two strategies make different block and timing decisions. A win scores one point and a draw scores half a point.
 
-The first test exposed a gap between blue and white. We adjusted the lists and improved how the computer and the guide handle first strike. Cloud Wings now has more flyers and a way to draw after returning a creature to hand. Shifting Tides can put One With the Wind on Triton Shorestalker. Duelists keeps its first strike and double strike lesson while reducing the number of early attackers with evasion.
+These scores include the correction to guided blocking against multiple attackers. The first test exposed a gap between blue and white. We adjusted the lists and improved how the computer and the guide handle first strike. Cloud Wings now has more flyers and a way to draw after returning a creature to hand. Shifting Tides can put One With the Wind on Triton Shorestalker. Duelists keeps its first strike and double strike lesson while reducing the number of early attackers with evasion.
 
 | Teaching pack | Score across all partners and opponents |
 | --- | ---: |
-| Dawn Watch | 52.0% |
-| Duelists | 52.5% |
-| Cloud Wings | 48.1% |
-| Shifting Tides | 48.2% |
-| Midnight Fangs | 48.7% |
-| Venom | 50.6% |
-| Fire Rush | 49.6% |
-| Ridge Raiders | 50.4% |
-| Canopy Patrol | 50.2% |
-| Stampede | 49.7% |
+| Dawn Watch | 51.8% |
+| Duelists | 52.8% |
+| Cloud Wings | 48.0% |
+| Shifting Tides | 48.0% |
+| Midnight Fangs | 48.8% |
+| Venom | 50.2% |
+| Fire Rush | 49.9% |
+| Ridge Raiders | 51.2% |
+| Canopy Patrol | 49.6% |
+| Stampede | 49.6% |
 
-These are averages over 9,720 appearances per pack. The 45 complete decks ranged from 44.5% to 56.8% over 1,080 appearances each. The guided seat scored 49.7% overall. This measures the two automated strategies with prepared opening hands and simplified timing. Individual matchups and human results can differ substantially. Run `node tools/compare-duels.cjs 12` from the project root to print all scores.
+These are averages over 9,720 appearances per pack. The 45 complete decks ranged from 44.6% to 56.0% over 1,080 appearances each. The guided seat scored 50.9% overall. This measures the two automated strategies with prepared opening hands and simplified timing. Individual matchups and human results can differ substantially. Run `node tools/compare-duels.cjs 12` from the project root to print all scores.
 
 ## How often can I play a creature early?
 

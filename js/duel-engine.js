@@ -217,6 +217,8 @@
       s.players[target].life -= amount;
       note(s, source.name + ' deals ' + amount + ' to ' + (target ? 'the computer.' : 'you.'));
     } else {
+      note(s, own(source.owner) + source.name + ' deals ' + amount + ' to ' + (target.owner ? 'the computer’s ' : 'your ') +
+        target.name + (has(def(source), 'deathtouch') ? ' (deathtouch).' : '.'));
       target.damage = (target.damage || 0) + amount;
       if (has(def(source), 'deathtouch')) target.lethal = true;
     }
@@ -360,6 +362,27 @@
     }
     s.attackers = []; s.blocks = {}; s.blocked = [];
     s.phase = 'main2';
+  }
+
+  // Forecast only the board in front of the player. A death trigger can draw
+  // from an empty library, so keep counts, never card identities or hand data.
+  // While choosing attackers, don't predict which blocks the computer will make.
+  function previewCombat(s) {
+    if (!['attack', 'block', 'tricks'].includes(s.phase) || (s.phase === 'block' && badMenace(s))) return null;
+    const players = s.players.map(p => ({
+      life: p.life, creatures: p.creatures.map(c => ({ ...c })),
+      library: new Array(p.library.length), hand: [], graveyard: [], exile: []
+    }));
+    const sim = { players, active: s.active, phase: 'tricks', winner: null, log: [],
+      attackers: s.attackers.slice(), blocks: { ...s.blocks },
+      blocked: s.phase === 'tricks' ? s.blocked.slice() : Object.values(s.blocks) };
+    combat(sim);
+    return {
+      life: players.map(p => p.life),
+      delta: players.map((p, i) => p.life - s.players[i].life),
+      lost: s.players.map((p, i) => p.creatures.filter(c => !find(players[i].creatures, c.id)).map(c => c.id)),
+      winner: sim.winner, log: sim.log
+    };
   }
 
   function pass(s) {
@@ -562,6 +585,26 @@
         blocks.find(a => a.target === lone.id && s.blocks[a.id] === lone.id);
       const covered = Object.values(s.blocks);
       const open = blocks.filter(a => !s.blocks[a.id] && !covered.includes(a.target));
+      // A set of small attackers can be lethal together. Before declining
+      // a trade, try the actual damage steps, including trample and lifelink.
+      // Keep assigned blockers in place. Menace requires a legal pair.
+      if (open.length && previewCombat(s).winner === 1) {
+        let best, high = -Infinity;
+        for (const move of open) {
+          const attacker = find(s.players[1].creatures, move.target);
+          const extra = has(def(attacker), 'menace') ?
+            open.filter(b => b.target === move.target && b.id !== move.id) : [null];
+          for (const second of extra) {
+            const trial = { ...s.blocks, [move.id]: move.target };
+            if (second) trial[second.id] = move.target;
+            const outcome = previewCombat({ ...s, blocks: trial });
+            const score = (outcome.winner === 1 ? 0 : 1000) + outcome.life[0] * 10 +
+              outcome.lost[1].length - outcome.lost[0].length;
+            if (score > high) { high = score; best = move; }
+          }
+        }
+        if (best) return best;
+      }
       const block = open.find(a => {
         const attacker = find(s.players[1].creatures, a.target), guard = find(s.players[0].creatures, a.id);
         if (has(def(attacker), 'menace') && open.filter(b => b.target === a.target).length < 2) return false;
@@ -597,5 +640,5 @@
     return s.phase === 'main1' ? 'Cast spells or choose attackers. New creatures need haste to attack this turn.' :
       'Cast more spells or save untapped lands for instants on the computer’s turn.';
   }
-  root.CTDuel = { create, stats, actions, act, hint, canBlock, suggest };
+  root.CTDuel = { create, stats, actions, act, hint, canBlock, suggest, payment, previewCombat };
 })(typeof window === 'undefined' ? globalThis : window);

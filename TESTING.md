@@ -2,10 +2,12 @@
 
 ## Computer duel
 
-1. Extract the folder. With the browser offline, open **`duel.html`**. Tap Green and follow Landfall. Check **View 20 cards**, then play the default matchup with **Guided moves**.
-2. Play the suggested land. Undo it, replay it, refresh and press **Resume**. Switch to **Light hints** and then **Free play**. A second land in the same turn should stay unavailable.
-3. Cast a creature, attack when it is ready and check the computer's moves in the log. Choose blockers, try a trick and resolve damage. Finish a game and choose **Play again**.
-4. Run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided` for all ordered deck matchups. With Playwright available, run `node tests/test_duel_browser.cjs` for a complete offline game and a network check.
+1. Extract the ZIP and double-click **`index.html`**. Open **Play Jumpstart → Choose a first matchup → Both players**. Choose **Guided lesson** and **Play computer**. Confirm the two packs and help level carried over. To start entirely offline, open **`duel.html`** directly.
+2. Tap Green and follow Landfall. Open **View 20 cards**, then play the default matchup. Drag a land into play. Undo it, replay it, reload and press **Resume**. Hover over a spell and check the highlighted lands. Open **i** on another land to see why it can’t be played.
+3. Try Sidebar, Grid and Stage. Hide and show your hand. Change the playmat and card back under **☰**. Switch to **Light hints** and **Free play**, then back to **Guided moves**. The board should stay put.
+4. Attack when a creature is ready. Open **Damage preview** before resolving damage. Compare the result with the game log. When defending, try dragging a blocker onto an attacker. Finish the duel and choose **Play again**.
+
+Developers can run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided`. With Playwright available, `node tests/test_duel_browser.cjs` checks a complete offline game and rejects network requests.
 
 For the full tabletop, double-click **`index.html`**. Stay online for card data, art and multiplayer.
 

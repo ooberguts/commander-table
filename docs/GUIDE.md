@@ -9,10 +9,19 @@ See [CHANGELOG.md](../CHANGELOG.md) for what changed in each version.
 Open **`duel.html`** in the extracted folder and press **Play computer**. You can also use the offline link in the Play tab or choose two teaching packs in the Jumpstart picker and take that deck with you. For the first match, leave **Same as yours** selected. Each player gets the same list and a separate shuffle.
 
 1. Hover or click **Blue** and follow **Control**. Try **Green** and follow **Landfall**. Press Escape to step back. Open **View 20 cards** to see what each pack actually includes.
-2. Choose **Guided moves** for a suggested action. Click the highlighted card or the **Try this move** button. Choose **Light hints** for reminders or **Free play** to pick your own moves without prompts. Change help during a game without losing your position.
-3. Play one land. The gold edges show legal choices. Click **i** to read a card and see any legal targets. Click a lit card to use it. Lands pay for spells automatically. Thriving lands enter tapped and automatically cover your deck’s other color.
-4. Choose attackers, confirm and read the blocks. You can play available combat tricks before damage. End your turn after your second main phase. When the computer attacks, click an untapped creature to choose a block, or let damage through.
-5. Use **Undo** to step back up to 25 decisions in this session. Use **Change decks** to return to setup. **Resume** reopens the unfinished duel when local storage is available. Each browser and app stores its own game.
+2. Choose **Guided moves** for a suggested action. Click the blue outline or the named move in the guide. **Light hints** gives reminders while you choose. **Free play** leaves you to play with the rules and glossary still available. You can change help during a game. If you arrive from **Play Jumpstart** with two teaching packs, your packs and help level carry over.
+3. Click a land or drag it onto your lands. Gold edges show legal choices. Hover over a spell to see which lands will pay for it. Hover over an underlined word in the card preview to follow its definition. On touch screens, tap **i** to inspect a card, then tap a word. Right-clicking a card opens the same details, including any reason you can’t play it.
+4. Choose attackers and confirm. Orange arrows point at the defending player. Blue arrows connect blockers to attackers. Open **If unblocked** or **Damage preview** to see projected life, which creatures would die and the damage each would deal. This uses the visible board. Blocks and instant spells can still change the outcome.
+5. When attacked, drag an untapped creature onto an attacker, or click the creature and pick its block. Review the preview, confirm blocks, then resolve damage. Click any phase in the turn strip for an explanation.
+6. Use **Undo** or **Ctrl/⌘ Z** to step back up to 25 decisions this session. Press **Space** with no control focused to advance. **☰ → Change decks** returns to setup. **Resume** reopens an unfinished duel when local storage is available. **Play again** keeps both decks and shuffles again.
+
+### Reading the practice table
+
+**Sidebar** gives you the larger playmat. **Grid** puts both players side by side at the same width. **Stage** puts the opponent above you. On a narrow screen the two boards stack and you can swipe along the rows. Change the playmat and card backs in **☰**. The computer duel saves its own display settings separately.
+
+- Click a deck name for its two lists, or the **Lands** heading to see all mana sources. The ready count shows how many lands are untapped.
+- **LIB** shows how many cards are left in the library. **GY** opens the graveyard and **EX** opens exile. The opponent’s hand and the library order stay hidden.
+- Open **Game log** for the sequence of choices, spell effects and damage. **Jumpstart guide** has the rules and a searchable glossary.
 
 **Practice rules.** The human goes first. Both sides start at 20 life with three basic lands, an inexpensive creature and three more spells in hand. The computer plays, casts, targets, attacks and blocks. The game handles untapping, drawing, payment and damage assignment. It resolves spells immediately, limits targets, provides set windows for responses and omits the hand limit. These shortcuts apply only to the computer duel. Card illustrations are local pack backgrounds. Retail packs, imported decks and multiplayer use the full table.
 
