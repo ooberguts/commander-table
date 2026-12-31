@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.130.0] - 2026-12-30
+
+### Added
+- The Jumpstart fork adds ten original teaching packs, recommended first matchups, a searchable pack gallery, card previews and a way to join a friend with two packs.
+- Choose a guided solo lesson, light reminders or free play. The in-game guide includes ten ability lessons, interactive combat examples and a turn reference.
+- Follow linked definitions for the five colors and common Magic terms, or right-click a card to explain its cost, stats and rules text.
+
+### Changed
+- Solo lessons check mana colors, the chosen attacker and its damage, including vigilance, haste, double strike and lifelink. Matching lands stay separate during the lesson.
+- The Jumpstart table shows the full hand in Sidebar and keeps the stand-in passing after a reload.
+
 ## [0.129.0] - 2026-12-18
 
 ### Added
@@ -992,7 +1003,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.129.0...HEAD
+[Unreleased]: https://github.com/ooberguts/commander-table/commits/main
+[0.130.0]: https://github.com/ooberguts/commander-table/compare/c0812b6...main
 [0.129.0]: https://github.com/ccall1212/commander-table/compare/v0.128.0...v0.129.0
 [0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0

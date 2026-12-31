@@ -2,7 +2,7 @@
 
 A full tour of the controls. For a short overview see the [README](../README.md).
 
-**Play now:** https://ccall1212.github.io/commander-table/ — nothing to install. See [CHANGELOG.md](../CHANGELOG.md) for what changed in each version.
+**[Download this fork](https://github.com/ooberguts/commander-table/archive/refs/heads/main.zip)** and extract it. See [CHANGELOG.md](../CHANGELOG.md) for what changed in each version.
 
 
 ## What you need
@@ -13,7 +13,7 @@ A full tour of the controls. For a short overview see the [README](../README.md)
 
 ## Getting started
 
-1. Open https://ccall1212.github.io/commander-table/ in your browser.
+1. Open `index.html` from the extracted folder in your browser.
 2. Enter your name, pick or import a deck, and click **Host a game**.
 3. Click the room code in the top-left. This copies an **invite link** (it looks like `…/commander-table/?join=CODE`). Send it to your friends.
 4. Your friends open the link, enter a name, pick a deck, and press **Join**. The room code is already filled in. Typing the 5-letter code by hand works too, and so does **pasting the whole invite link into the Join box**: it picks the code out of the link by itself. That is handy for joining your own game from a second browser: copy the code at the top left in one, paste in the Join box of the other.
@@ -36,12 +36,31 @@ Before starting a game, use **Your look** on the opening screen to choose from 1
 
 ## New to Magic? Learn to play
 
-In the new look, the top of the **Play** tab has a gold card: **New to Magic? Learn the game**. It opens a screen of its own. **Nothing you pick there is added to your Saved decks.**
+On the **Play** tab choose **Learn the game** to start with one of five simple 30-card decks. Try White first. Choose **Play Jumpstart** to go straight to picking packs. If you hid the beginner card, use the smaller links under the Play buttons. Practice decks stay out of Saved decks.
 
-1. **Learn the basics.** Pick one of five simple one-color decks (White is the easiest). You play against a **stand-in opponent** who has 20 life and does nothing, and a four-part lesson walks you through it. The lesson shows the seven steps of a turn in a row (Untap, Upkeep, Draw, Main 1, Combat, Main 2, End) and lights the current one. It teaches playing a land, mana and tapping, casting a creature, **summoning sickness**, attacking, aiming an arrow at your opponent, taking life and the graveyard. A cyan ring points at what to click, and a see-through shadow of a card slides from where to start to where to drop. **Skip this step** moves on, **Skip all tips** stops the lesson, and untick **Show the guided lesson** to play with no tips. Your hand always has at least 3 lands and a cheap creature, and it is kept for you (no mulligan question).
-2. **Try a Jumpstart game.** Press **Build a Jumpstart deck** (or the button at the end of the lesson). Pick two small 20-card packs: they are shuffled into one 40-card deck, with no commander and 20 life. The picker opens on **Beginner picks**, ten packs with simple cards. **All Foundations** and **Jumpstart 2022** show every pack. Search by theme or card, hover a pack to see its cards, or press **Pick for me**. **Play vs the stand-in** starts a game, and **Host a game for a friend** hosts one with that deck. **Copy my code** gives a pair code like `angels1_j25+elves1_j25`; a friend pastes it into **Pair code from a friend** to build the same deck.
+### Pick your help level
 
-**Ignore, don't show this again** on the card hides it in this browser. A small line under the Play buttons brings it back. **Invite links:** a newcomer with no deck who opens an invite link sees **No deck yet? Use a starter deck**, which adds the White starter deck.
+- **Guided lesson** starts a solo game with a hand prepared for the lesson. A stand-in opponent passes each turn. Follow the cyan highlights through the turn, play a land, pay the right colors of mana, cast a creature, check summoning sickness and attack. Click **Hide tip** to make space, **Skip this step** to move on or **Skip all tips** to continue by yourself.
+- **Light hints** leaves the shuffle alone. A private reminder looks for tapped cards, a missed draw, a possible second land or a new creature. It compares your current board and library with the start of the turn. Extra draws, effects that move lands and a mid-turn reload can change what it can tell. You can always proceed. Click **×** to turn hints off.
+- **Free play** leaves the table quiet. Use **Jumpstart guide** to look something up or turn hints on again. Starting a guided lesson from the table asks before it clears your practice board and deals a new hand. Online players get the choice of Light hints or Free play.
+
+### Choose a deck
+
+Pick two different 20-card packs to make one 40-card deck with 20 life and no commander. Click a selection to remove it. **View cards** previews a pack, and **View all 40 cards** shows your combined list. Search by theme, card or ability and filter by color.
+
+Start with the ten **Teaching packs**. **Choose a first matchup** can give both players the same deck or suggest two different decks to swap after game one. See the [matchup notes](JUMPSTART-BALANCE.md) for the chances of playing a creature early. **Beginner picks** highlights twelve simpler retail lists. **Foundations** and **Jumpstart 2022** each have 121 packs. The number after a theme identifies its version.
+
+### Play together
+
+Both players need this fork. Use **Host a game**, choose your opening-hand settings and share the five-character room code. Your friend picks two packs, enters that room code and presses **Join**. An invite opened in this version offers **Join with Jumpstart**. If you opened a local file, share the room code instead of a link to your computer. To match deck lists, use **Copy my code** and **Use code** with a separate pair code such as `learn_watch+learn_canopy`. You can still join the same room with different decks.
+
+### Look up a word while playing
+
+Hover over an underlined word or use Tab to focus it. Click, tap or press Enter to pin it. Follow a word inside the definition to go deeper. Press Escape or **Back** to go up one level. Try **Blue → Control** or **Green → Landfall → Browse Landfall packs** in the pack picker. Color descriptions cover common strategies. The deck list shows exactly what is in your packs.
+
+Right-click one of your face-up cards or a card in your own hand and choose **Explain this card**. The guide links its type, cost, stats and rules text to the same definitions. **Jumpstart guide → Glossary** searches the full list. The **Abilities** tab uses examples from your battlefield, hand and deck first. Practice progress stays in this browser.
+
+**Try combat** lets you compare blockers against flying, deathtouch and trample without changing the real game. **Turn guide** explains what happens when. Like the rest of Commander Table, players handle responses, effects, damage and life totals themselves.
 
 ## Pre-con decks (no deck yet?)
 

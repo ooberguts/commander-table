@@ -2599,26 +2599,6 @@ html.anim-off .tut-ghost.arrow > .tut-arrow, html.anim-minimal .tut-ghost.arrow 
 html.anim-minimal .tut-ring, html.anim-off .tut-ring { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } .tut-ghost { animation: none; opacity: .75; } }
 
-/* "Build a deck from two packs" screen (reuses the pre-con gallery frame). */
-.pack-picker { display: grid; gap: 12px; }
-.pack-sets { display: inline-flex; gap: 6px; }
-.pack-set.on { background: var(--hub-gold, #c9972a); color: #2a1d04; border-color: transparent; font-weight: 700; }
-.pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
-.pack-tile { display: grid; gap: 6px; text-align: left; white-space: normal; padding: 12px; min-height: 74px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14);
-  background: linear-gradient(160deg, #1a2234, #0d1119); transition: transform .15s ease, border-color .15s ease; }
-.pack-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
-.pack-tile.on { border-color: #f6d981; box-shadow: 0 0 0 2px #f6d981, 0 8px 22px rgba(0,0,0,.5); background: linear-gradient(160deg, #3a2f12, #151008); }
-.pack-tile.hidden { display: none; }
-.pack-tile .pn { font: 700 15px/1.2 var(--hub-serif, Georgia, serif); color: #fff; }
-.pack-tile .pn small { color: #9a9586; font-weight: 400; }
-.pack-tile .pc { display: flex; align-items: center; gap: 8px; color: #b9b3a0; font-size: 12px; }
-.pack-tile .pc .pips, .pack-tile .pc .gems { position: static; }
-.pack-bar { position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 0 4px; background: #0f131c; border-top: 1px solid rgba(255,255,255,.1); }
-.pack-summary { flex: 1 1 260px; font-weight: 600; color: #f3e9cf; }
-.pack-code, .pack-go { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pack-code input { width: 200px; padding: 8px 10px; font-size: 13px; border-radius: 8px; }
-
-
 /* Table controls stay outside the playing surface, including when zoomed in. */
 #topbar { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 #topbar > *, #topbar .tb-right > * { flex: none; }
