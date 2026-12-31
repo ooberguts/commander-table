@@ -1,14 +1,26 @@
 # Commander Table · Jumpstart
 
-[![Version](https://img.shields.io/badge/Jumpstart-0.130.0-9c792f)](CHANGELOG.md) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Jumpstart-0.131.0-9c792f)](CHANGELOG.md) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
-Learn Magic with a friend on the same tabletop used for Commander. This fork adds guided games, ten teaching packs and a guide that explains the cards in front of you.
+Play Jumpstart against the computer on your own device or learn Magic with a friend on the Commander tabletop. Choose two of ten teaching packs and follow linked explanations for the cards and rules.
 
-**[Download the Jumpstart fork](https://github.com/ooberguts/commander-table/archive/refs/heads/main.zip)** · [Player guide](docs/GUIDE.md#new-to-magic-learn-to-play) · [Deck balance](docs/JUMPSTART-BALANCE.md) · [Original Commander Table](https://github.com/ccall1212/commander-table)
+**[Play against the computer](docs/GUIDE.md#play-against-the-computer)** · [Player guide](docs/GUIDE.md#new-to-magic-learn-to-play) · [Deck balance](docs/JUMPSTART-BALANCE.md) · [Original Commander Table](https://github.com/ccall1212/commander-table)
 
-Extract the ZIP and open **`index.html`** in a desktop browser. No account or installation is needed. Connect to the internet for card lookups, artwork and online play.
+## Play offline
 
-## Your first game
+Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. This mode runs without an account, room, server, card lookup or installation.
+
+**Guided moves** highlights a choice and lets you take it with one click. **Light hints** gives reminders. **Free play** keeps the legal choices and glossary available. You can switch during a game. Undo a move or resume an unfinished game in the same browser.
+
+| Choose a matchup | Decide what to do before damage |
+| --- | --- |
+| [![Ten offline packs grouped by color](docs/screenshots/jumpstart-computer.jpg)](docs/screenshots/jumpstart-computer.jpg) | [![The offline duel during combat with the guided move and game history](docs/screenshots/jumpstart-duel.jpg)](docs/screenshots/jumpstart-duel.jpg) |
+
+The computer uses the ten teaching lists. Practice duels prepare both opening hands, pay mana and assign damage automatically, and simplify spell timing. See [practice rules](docs/GUIDE.md#play-against-the-computer) and [simulation results](docs/JUMPSTART-BALANCE.md#offline-matchups).
+
+## Learn the full tabletop
+
+Open **`index.html`** in a desktop browser with an internet connection for card lookups, artwork and online play.
 
 Open **Play Jumpstart → Choose a first matchup → Both players** for Dawn Watch + Canopy Patrol. Pick a help level, then press **Practice solo**. For a simpler introduction, **Learn the game → White** starts with one color.
 
@@ -16,7 +28,7 @@ Open **Play Jumpstart → Choose a first matchup → Both players** for Dawn Wat
 
 | How much help? | What happens at the table |
 | --- | --- |
-| **Guided lesson** | Play three turns against a stand-in who passes. Follow the highlights to pay for a creature, attack and update life. Only the solo lesson arranges a teaching hand. |
+| **Guided lesson** | Play three turns against a stand-in who passes. Follow the highlights to pay for a creature, attack and update life. This lesson arranges your opening hand. |
 | **Light hints** | Play freely. Private reminders flag missed draws, a possible second land and summoning sickness. You decide how to resolve effects. |
 | **Free play** | Keep the guide available without prompts. |
 

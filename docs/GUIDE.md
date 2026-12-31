@@ -2,10 +2,21 @@
 
 A full tour of the controls. For a short overview see the [README](../README.md).
 
-**[Download this fork](https://github.com/ooberguts/commander-table/archive/refs/heads/main.zip)** and extract it. See [CHANGELOG.md](../CHANGELOG.md) for what changed in each version.
+See [CHANGELOG.md](../CHANGELOG.md) for what changed in each version.
 
+## Play against the computer
 
-## What you need
+Open **`duel.html`** in the extracted folder and press **Play computer**. You can also use the offline link in the Play tab or choose two teaching packs in the Jumpstart picker and take that deck with you. For the first match, leave **Same as yours** selected. Each player gets the same list and a separate shuffle.
+
+1. Hover or click **Blue** and follow **Control**. Try **Green** and follow **Landfall**. Press Escape to step back. Open **View 20 cards** to see what each pack actually includes.
+2. Choose **Guided moves** for a suggested action. Click the highlighted card or the **Try this move** button. Choose **Light hints** for reminders or **Free play** to pick your own moves without prompts. Change help during a game without losing your position.
+3. Play one land. The gold edges show legal choices. Click **i** to read a card and see any legal targets. Click a lit card to use it. Lands pay for spells automatically. Thriving lands enter tapped and automatically cover your deck’s other color.
+4. Choose attackers, confirm and read the blocks. You can play available combat tricks before damage. End your turn after your second main phase. When the computer attacks, click an untapped creature to choose a block, or let damage through.
+5. Use **Undo** to step back up to 25 decisions in this session. Use **Change decks** to return to setup. **Resume** reopens the unfinished duel when local storage is available. Each browser and app stores its own game.
+
+**Practice rules.** The human goes first. Both sides start at 20 life with three basic lands, an inexpensive creature and three more spells in hand. The computer plays, casts, targets, attacks and blocks. The game handles untapping, drawing, payment and damage assignment. It resolves spells immediately, limits targets, provides set windows for responses and omits the hand limit. These shortcuts apply only to the computer duel. Card illustrations are local pack backgrounds. Retail packs, imported decks and multiplayer use the full table.
+
+## What you need for the full table
 
 - A current desktop browser. **Most tested: Chrome and Edge.** Firefox and Safari on a computer should also work but get less testing. iPad and iPhone Safari work through Touch mode, which is in **beta** (see below). Very old browsers aren't supported.
 - An internet connection. Card images and data come from Scryfall, and games connect through a small relay server.

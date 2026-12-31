@@ -1,6 +1,13 @@
-# Commander Table 0.130.0 · Jumpstart fork
+# Commander Table 0.131.0 · Jumpstart fork
 
-Extract the ZIP and double-click **`index.html`**. Stay online for card data, art and multiplayer.
+## Computer duel
+
+1. Extract the folder. With the browser offline, open **`duel.html`**. Tap Green and follow Landfall. Check **View 20 cards**, then play the default matchup with **Guided moves**.
+2. Play the suggested land. Undo it, replay it, refresh and press **Resume**. Switch to **Light hints** and then **Free play**. A second land in the same turn should stay unavailable.
+3. Cast a creature, attack when it is ready and check the computer's moves in the log. Choose blockers, try a trick and resolve damage. Finish a game and choose **Play again**.
+4. Run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided` for all ordered deck matchups. With Playwright available, run `node tests/test_duel_browser.cjs` for a complete offline game and a network check.
+
+For the full tabletop, double-click **`index.html`**. Stay online for card data, art and multiplayer.
 
 ## Solo in Sidebar at 1366 × 768
 

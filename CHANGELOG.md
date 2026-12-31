@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.131.0] - 2026-12-30
+
+### Added
+- Play a complete Jumpstart game against a local computer from `duel.html`. The ten teaching packs, card explanations and table backgrounds work offline.
+- Follow guided moves, switch to light hints or free play, inspect legal actions and targets, undo a move and resume an unfinished game.
+- The full table links to the offline game and carries a selected pair of teaching packs into setup.
+
+### Changed
+- Adjusted teaching lists after simulated matchups showed an advantage for white and a disadvantage for blue. The [balance report](docs/JUMPSTART-BALANCE.md#offline-matchups) explains how to reproduce the comparison.
+
 ## [0.130.0] - 2026-12-30
 
 ### Added

@@ -154,6 +154,7 @@
             <button type="button" id="packList">View deck</button>
           </div>
           <div class="js-start">
+            <a href="duel.html" class="vs-computer" id="packComputer">Play computer · Offline</a>
             ${helpMenu('packTips', tips)}<p id="helpSummary">${helpSummary(tips)}</p>
             <input type="text" id="packName" aria-label="Player name" placeholder="Your name (optional)" maxlength="24" value="${esc(name.value)}">
             <button type="button" id="packUse" class="${room ? '' : 'primary'}">Practice solo</button>
@@ -172,6 +173,10 @@
       const selected = () => chosen.map(id => packs.get(id));
       const selection = () => {
         const current = selected(), full = current.length === 2;
+        const local = $(el, '#packComputer');
+        const teaching = full && current.every(p => p.set === 'LEARN');
+        local.href = teaching ? 'duel.html?packs=' + encodeURIComponent(chosen.join(',')) : 'duel.html';
+        local.textContent = teaching ? 'Play computer with this deck' : 'Play computer · Teaching packs';
         grid.querySelectorAll('.pack-tile').forEach(b => {
           const active = chosen.includes(b.dataset.pack);
           b.classList.toggle('on', active);

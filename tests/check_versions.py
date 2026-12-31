@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML_PAGES = ["index.html", "admin.html"]
+HTML_PAGES = ["index.html", "admin.html", "duel.html"]
 
 
 def main() -> int:
