@@ -304,22 +304,187 @@
     });
   }
 
+  // One scene clock for the travelling markers, their trails and the number
+  // at the destination. The teaching guide uses these same screen-space cues.
+  const flowTime=590;
+  const emblems={
+    lifelink:'M32 55C-19 22 17 -7 32 16C47 -7 83 22 32 55Z',
+    haste:'M30 2H55L35 25H51L9 62L24 34H10Z',
+    vigilance:'M32 3Q43 11 57 11Q59 47 32 61Q5 47 7 11Q21 11 32 3ZM12 29Q32 6 52 29Q32 52 12 29ZM24 29A8 8 0 1 0 40 29A8 8 0 1 0 24 29Z',
+    flash:'M32 1L37 21L54 9L43 27L63 32L43 37L54 55L37 43L32 63L27 43L10 55L21 37L1 32L21 27L10 9L27 21Z',
+    menace:'M2 6L20 20L32 16L44 20L62 6L55 42L32 60L9 42ZM10 26L21 41L29 35ZM54 26L43 41L35 35Z',
+    reach:'M32 2L50 27L36 21V46L48 37V48L32 61L16 48V37L28 46V21L14 27Z'
+  };
+  function emblem(scene,key,at,duration,path,label='') {
+    const el=scene.mount(document.createElement('div'));
+    el.className='js-charm';
+    el.dataset.cue=key;
+    if (emblems[key]) el.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" d="${emblems[key]}"/></svg>`;
+    if (label) el.append(label);
+    scene.animate(el,Array.from({length:21},(_,i)=>{
+      const t=i/20,[x,y]=path(t);
+      const pop=Math.min(1,t*5,(1-t)*5);
+      return {transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(${.5+pop*.5+.12*sin(3*tau*t)*(1-t)})`,opacity:pop};
+    }),at,duration,'linear','both');
+  }
+
+  function lifeFlow(scene,from,to,amount,at) {
+    if (!from || !to) return;
+    const lift=Math.min(108,Math.hypot(to.x-from.x,to.y-from.y)*.24,from.y*.58,to.y*.55);
+    const path=t=>[mix(from.x,to.x,t),mix(from.y,to.y,t)-lift*sin(Math.PI*t)];
+    emblem(scene,'lifelink',at,flowTime,path,'+'+amount);
+    scene.paint(at,flowTime+230,(c,t)=>{
+      const head=t*(1+230/flowTime);
+      c.globalCompositeOperation='lighter';
+      c.lineCap='round';
+      for(const side of [-1,0,1]){
+        c.beginPath();
+        for(let i=0;i<=32;i++){
+          const u=clamp(head-(32-i)*.017),[x,y]=path(u);
+          const wave=side*12*sin(u*15-t*4)*sin(Math.PI*u);
+          c.lineTo(x+.36*wave,y+wave);
+        }
+        c.strokeStyle=side?'#ff3383':'#ffdbc4'; c.lineWidth=side?3:2;
+        c.shadowColor='#ff006e'; c.shadowBlur=12; c.globalAlpha=clamp((1-t)*4); c.stroke();
+      }
+      c.shadowBlur=0;
+      for(let i=0;i<24;i++){
+        const age=head-i/24;
+        if(age<0 || age>.53) continue;
+        const [x,y]=path(i/24);
+        c.globalAlpha=1-age/.53; c.fillStyle=i%2?'#ff84ad':'#fff8bc';
+        gem(c,x+age*35*sin(i*27),y+age*69*cos(i*7),2,i%4?3:7);
+      }
+    });
+  }
+
+  function blade(scene,p,at,kind) {
+    const back=kind==='second', hue=back?'#6deaff':'#ffd451';
+    const label=kind==='single'?'First strike':back?'Double strike II':'Double strike I';
+    const r=Math.min(78,Math.max(38,p.w*.73));
+    emblem(scene,'strike',at-100,500,t=>[Math.max(98,Math.min(innerWidth-98,p.x)),p.y+38-13*t],label);
+    scene.paint(at-95,475,(c,t)=>{
+      c.translate(p.x,p.y);
+      c.globalCompositeOperation='lighter'; c.rotate(back?.8:-.8);
+      const head=clamp(t*3.3), tail=clamp((t-.17)*1.3);
+      c.shadowColor=hue; c.shadowBlur=15;
+      for(const [color,w] of [[hue,13],['#fffefa',4]]){
+        c.beginPath();
+        for(let i=0;i<=22;i++){
+          const u=mix(tail,head,i/22);
+          c.lineTo((u-.5)*3.3*r,-r*.45*sin(u*Math.PI));
+        }
+        c.strokeStyle=color; c.lineWidth=w*(1-t); c.globalAlpha=1-t*t; c.stroke();
+      }
+      c.shadowBlur=0;
+      for(let i=0;i<16;i++){
+        const u=i/16;
+        if(u>head) break;
+        c.fillStyle=i%2?hue:'#fffccd';
+        gem(c,(u-.5)*3*r,-r*.4*sin(u*Math.PI)+t*75*cos(i*91),2,5);
+      }
+    });
+  }
+
+  function fire(scene,p,q,start,duration) {
+    if (!p || !q) return;
+    const path=t=>[mix(p.x,q.x,t),mix(p.y,q.y,t)-32*sin(Math.PI*t)];
+    emblem(scene,'haste',start,duration,path);
+    scene.paint(start,duration+360,(c,t)=>{
+      c.globalCompositeOperation='lighter';
+      const now=t*(duration+360), count=scene.quick?38:86;
+      c.save();
+      c.lineCap='round'; c.shadowColor='#ff5515'; c.shadowBlur=11;
+      for(const [width,hue] of [[13,'#be2707'],[4,'#ffb023']]) {
+        c.beginPath();
+        for(let i=0;i<=42;i++){
+          const u=clamp((now-300*(1-i/42))/duration), [x,y]=path(u);
+          c.lineTo(x,y+5*sin(i*.61+t*8));
+        }
+        c.lineWidth=width; c.strokeStyle=hue;
+        c.globalAlpha=clamp(1-(now-duration)/300); c.stroke();
+      }
+      c.restore();
+      for(let i=0;i<count;i++){
+        const u=i/count, age=(now-u*duration)/360;
+        if(age<0 || age>1) continue;
+        const [x,y]=path(u), size=1-age;
+        c.save(); c.translate(x+sin(i*9)*12,y+cos(i*12)*16-age*(25+30*sin(i*7)));
+        c.rotate(.45*sin(i*3+age*5));
+        glow(c,0,0,25*size,'#ff3607',size*.72);
+        c.globalAlpha=size; c.fillStyle=i%3?'#ff6109':'#fff48a';
+        gem(c,0,0,5*size,(13+9*sin(i*43))*size);
+        c.fillStyle='#ffd35b'; gem(c,6,-age*28,1.4,4);
+        c.restore();
+      }
+    });
+  }
+
+  // A shield for an untapped attacker, paired violet claws for menace,
+  // a rising arrow for reach and a short, local lightning fork for flash.
+  function guard(scene,key,p,start) {
+    if (!p) return;
+    const hue={vigilance:'#ffda78',menace:'#d586ff',reach:'#52ffd3',flash:'#b9baff'}[key];
+    const r=Math.min(68,Math.max(33,p.w*.62));
+    emblem(scene,key,start,640,t=>[p.x,p.y+(key==='reach'?r*(.48-t*1.5):-t*15)]);
+    scene.paint(start,640,(c,t)=>{
+      c.translate(p.x,p.y); c.globalCompositeOperation='lighter';
+      c.globalAlpha=sin(t*Math.PI); c.lineWidth=2.6;
+      c.shadowColor=hue; c.shadowBlur=9; c.strokeStyle=hue;
+      for(const side of [-1,1]){
+        c.beginPath();
+        if(key==='flash'){
+          c.moveTo(0,0);
+          for(let i=1;i<=7;i++) c.lineTo(side*(r*i/7+8*sin(i*45)),r*i/7*-1.4+14*cos(i*7));
+        } else if(key==='menace'){
+          for(let j=0;j<3;j++){
+            const x=side*r*(.35+j*.18);
+            c.moveTo(x,-r*.8); c.quadraticCurveTo(x*1.7,0,x*.7,r*t);
+          }
+        } else if(key==='reach'){
+          c.moveTo(side*4,r*.5); c.lineTo(side*7,-r*t);
+          c.lineTo(side*20,r*(.35-t));
+        } else {
+          c.arc(0,0,r*(.6+.35*ease(t)),side*Math.PI/2-1.4+2*t,side*Math.PI/2+1.4+2*t);
+        }
+        c.stroke();
+      }
+    });
+  }
+
+
   // Practice is a local example inside the Jumpstart guide. It never changes
   // table state or tries to infer an attack from a tap or a life adjustment.
-  function practice(battle,skill,blocked,damage) {
+  function practice(battle,skill,blocked,damage,index) {
     const origin=$('.js-demo-unit',battle), block=$('.js-demo-block',battle), life=$('.js-result b',battle);
     const p=point(origin), destination=point(life), q=blocked?point(block):destination;
     if (!p || !q) return;
     const scene=begin(battle);
     if (!scene) return;
-    const at=skill==='flying'?flightTime:255;
-    if (skill==='flying') {
+    const flying=skill==='flying' || skill==='reach';
+    const flash=skill==='flash' && index===0;
+    const at=flying ? flightTime : flash ? 600 : 255;
+    if (flash) guard(scene,'flash',q,0);
+    if (flying && blocked) guard(scene,'reach',q,0);
+    if (flying) {
       const card=scene.mount(origin.cloneNode(true));
       card.classList.add('js-demo-ghost');
       card.style.cssText+=`;left:${p.x-p.w/2}px;top:${p.y-p.h/2}px;width:${p.w}px;height:${p.h}px`;
       soar(scene,card,{...p,width:p.w},q,0);
       scene.animate(origin,[{opacity:0},{opacity:0}],0,flightTime+returnTime);
-    } else scene.arc(p,q,skill==='deathtouch' && blocked?'G':'gold',0,at);
+    } else if (skill==='haste') fire(scene,p,q,0,at);
+    else scene.arc(p,q,skill==='deathtouch' && blocked?'G':'gold',at-255,255);
+    if (skill==='lifelink') lifeFlow(scene,p,point($('.js-demo-owner',battle)),2,at);
+    if (skill==='vigilance' || skill==='menace') guard(scene,skill,p,skill==='menace'?0:at);
+    if (skill==='first-strike') blade(scene,q,at,'single');
+    if (skill==='double-strike') {
+      blade(scene,q,at,'first');
+      if (index!==0) {
+        scene.arc(p,q,'U',at+380,260,-1);
+        blade(scene,q,at+640,'second');
+        scene.bloom(q,'U',at+640,40,'strike');
+      }
+    }
     if (skill==='deathtouch' && blocked) venom(scene,q,at);
     else scene.bloom(q,'gold',at,40,'strike');
     if (skill==='trample' && blocked && damage && destination) {
@@ -473,13 +638,13 @@
         }
       });
     }
-    function number(p,amount,delay=0,life=false) {
+    function number(p,amount,delay=0,life=false,duration=820) {
       if (!p || !amount) return;
       const gain=amount>0;
       const hue=gain?tint('heal'):tint('R');
       const text=(gain?'+':'−')+Math.abs(amount);
       const radius=life?25:20;
-      paint(delay,820,(c,t)=>{
+      paint(delay,duration,(c,t)=>{
         const pop=1 - Math.exp(-16*t)*cos(t*23);
         c.translate(Math.min(innerWidth-36,Math.max(36,p.x)),Math.max(36,p.y-12-50*ease(t)));
         c.scale(pop,pop); c.globalAlpha=clamp((1-t)*4);
@@ -604,5 +769,5 @@
   window.addEventListener('resize',cancel);
   document.addEventListener('visibilitychange',cancel);
   document.addEventListener('keydown',e=>{ if (e.key==='Escape') cancel(); });
-  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter, signal, practice, soar, venom, trample, flightTime, returnTime, spillTime };
+  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter, signal, practice, soar, venom, trample, flightTime, returnTime, spillTime, flowTime, lifeFlow, blade, fire, guard };
 })();

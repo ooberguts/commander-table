@@ -18,9 +18,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Watch the deal, mana payment, attacks and damage in Jumpstart duels. Choose Full, Quick or Off in the table menu and opt into sound effects.
 - Read animated Flying, Deathtouch and other ability badges during computer duels. Open each rule for a play example. The full Jumpstart table highlights the matching markers.
 - Watch flying attackers cross the battlefield, Deathtouch mark a damaged creature and Trample carry excess damage to the defending player. Replay all three in **Try combat**.
+- See Lifelink carry life home, Haste leave fire behind and First Strike and Double Strike connect in separate damage steps. Vigilance, Menace, Reach and Flash have their own effects too.
+- Try all 11 abilities with three choices each in the Jumpstart guide.
 - Cards that die break into pieces of their own faces. Return and exile keep the card intact. The full Jumpstart table checks public graveyard moves before showing a shatter.
 
 ### Changed
+- Simplified Jumpstart computer cards with color frames, mana costs, type bars, short reminders, power and toughness boxes and a matching enlarged view.
 - Adjusted teaching lists after simulated matchups showed an advantage for white and a disadvantage for blue. The [balance report](docs/JUMPSTART-BALANCE.md#offline-matchups) explains how to reproduce the comparison.
 
 ### Fixed

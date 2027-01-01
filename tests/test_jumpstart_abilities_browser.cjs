@@ -18,6 +18,24 @@ const names=el=>el.getAnimations({subtree:true}).map(a=>a.animationName);
       Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     });
     await p.goto(url+'?help=guided&packs=learn_venom,learn_wings');
+    // Render the entire teaching catalog using the same view as the duel.
+    const incomplete=await p.evaluate(()=>{
+      const ids=['learn_watch','learn_canopy'], s=CTDuel.create(ids,ids,()=>.5);
+      const all=Object.values(CTDuelCards);
+      s.players[0].hand=all.map((d,i)=>({id:500+i,owner:0,name:d.name,colors:[d.color]}));
+      const view=CTDuelTable.create({color:c=>c,cost:d=>d.cost,cardArt:()=>'',title:()=>''});
+      const board=document.createElement('div');
+      board.innerHTML=view.render(s,[],null,'free','',false,false);
+      const faces=board.querySelectorAll('.home .duel-hand .duel-face');
+      return all.filter((d,i)=>{
+        const f=faces[i];
+        if(f?.querySelector('.duel-title')?.textContent!==d.name || !f.querySelector('.duel-type')) return true;
+        if(d.kind==='spell') return !f.querySelector('.duel-line')?.textContent;
+        if(d.kind==='creature') return f.querySelector('.duel-bottom b')?.textContent!==d.p+'/'+d.t;
+        return false;
+      }).map(d=>d.name);
+    });
+    assert.deepEqual(incomplete,[],'every printed face needs a title, type and applicable stats or spell reminder');
     const click=sel=>p.locator(sel).first().click();
     const save=()=>p.evaluate(()=>localStorage.getItem('ct.offline.duel.1'));
     const escape=()=>p.keyboard.press('Escape');
@@ -29,6 +47,13 @@ const names=el=>el.getAnimations({subtree:true}).map(a=>a.animationName);
     await p.mouse.move(0,0);
     await p.evaluate(()=>{for(let i=0;i<10;i++)document.querySelector('.duel-suggest').click();});
     const hand=p.locator('.home .duel-hand .duel-card.legal:has([aria-label^="Midnight Assassin"])');
+    assert.equal(await hand.locator('.duel-title').textContent(),'Midnight Assassin');
+    assert.equal(await hand.locator('.duel-type').textContent(),'Creature');
+    assert.equal(await hand.locator('.duel-bottom b').innerText(),'1/2');
+    assert.deepEqual(await hand.locator('.duel-cost .pip').allTextContents(),['2','B']);
+    await hand.locator('.duel-art').hover({force:true});
+    await p.locator('#inspection .duel-print .duel-preview').waitFor();
+    assert.equal(await p.locator('#inspection .duel-print-type [data-term=power]').count(),1);
     const before=await save();
     await hand.locator('[data-term=deathtouch]').click();
     await p.locator('.js-definition[aria-label="Deathtouch"]').waitFor();

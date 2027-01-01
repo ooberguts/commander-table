@@ -142,19 +142,21 @@
     const take = () => list.splice(Math.floor(Math.random() * list.length),1)[0].id;
     return [take(),take()];
   }
-  function details(name, card) {
+  function details(name, card, enlarged=false) {
     const d = CTDuelCards[name];
     const stats = card && d.kind === 'creature' ? CTDuel.stats(state, card) : d;
     const statsLine = d.kind === 'creature' ? ` · ${term('power')} ${esc(stats.p)} · ${term('toughness')} ${esc(stats.t)}` : '';
     const notes = card ? [card.tapped && 'Tapped', card.sick && !stats.abilities.includes('haste') && d.kind === 'creature' && 'Summoning sickness',
       card.frozen && 'Skips its next untap', card.damage && String(card.damage) + " damage", ...(card.auras || []).map(x => x.name)].filter(Boolean).join(' · ') : '';
-    const badges = d.kind==='creature' ? CTDuelTable.badges(stats.abilities,d.abilities) : '';
+    const badges = CTDuelTable.badges(stats.abilities,d.abilities);
     const grants = stats.abilities.filter(id=>!d.abilities.includes(id)).map(id=>{
       const source = id==='flying' && card.auras?.some(a=>a.name==='One With the Wind') ? ' from One With the Wind' : ' until end of turn';
       return 'Gains ' + id.replaceAll('-',' ') + source + '.';
     });
     const rule = d.thriving && card ? 'Enters tapped. The game sets its colors automatically. Tap for one mana of ' + card.colors.map(k=>colors[k].toLowerCase()).join(' or ') + '.' : d.text || (d.kind === 'creature' ? 'This creature has no extra abilities.' : 'Play one land per turn.');
-    return `<div class="duel-facts"><b>${cost(d)} ${esc(name)}</b><div>${rich(d.type)}${statsLine}</div>
+    const header = enlarged ? `<b>${esc(name)}<span>${cost(d)}</span></b><div class="duel-preview" style="${cardArt(card)}"></div>` :
+      `<b>${cost(d)} ${esc(name)}</b>`;
+    return `<div class="duel-facts${enlarged ? ' duel-print c'+d.color : ''}">${header}<div class="duel-print-type">${rich(d.type)}${statsLine}</div>
       ${badges ? `<div class="duel-key">${badges}</div>` : ''}
       ${grants.length && rule.startsWith('No special abilities.') ? '' : `<p>${rich(rule)}</p>`}
       ${grants.map(line=>`<p class="duel-status">${rich(line)}</p>`).join('')}
@@ -291,7 +293,7 @@
       root.querySelector(`[data-id="${land.id}"]`)?.classList.add('paying');
     }
     const box = $('#inspection'), r = el.closest('.duel-card').querySelector('.duel-face').getBoundingClientRect();
-    box.innerHTML = `<div class="duel-preview" style="${cardArt(c)}"></div>${details(c.name,c)}
+    box.innerHTML = `${details(c.name,c,true)}
       <p>${esc(CTDuelTable.reason(state,c,opts,colors))}</p>`;
     box.hidden = false;
     // Keep adjacent hand cards clickable and let the pointer cross into the glossary.

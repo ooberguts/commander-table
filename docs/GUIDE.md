@@ -17,6 +17,8 @@ Open **`duel.html`** in the extracted folder and press **Play computer**. You ca
 
 ### Creature abilities
 
+[See a card up close](screenshots/jumpstart-card.jpg). In a computer duel, the top of each card shows its name and mana cost. The strip below the art gives the type. A spell has a short reminder. **2/3** at the bottom right of a creature means 2 power and 3 toughness. Hover over the card for a larger view or use **i** for the full rules. The smallest cards save space by hiding the type or showing only the ability icons.
+
 In a computer duel, hover over a badge or focus it with the keyboard to read the rule. Click, tap or press **Enter** to pin the explanation. Follow an underlined word for the next rule. **Escape** takes you back one level. Reading a badge leaves the card where it is.
 
 Try **Venom + Cloud Wings**. Look for the blue wings and green skull on **Midnight Assassin**. Flying limits which creatures can block it. Deathtouch means even 1 damage it deals to a creature is usually lethal. [Watch both badges](screenshots/jumpstart-abilities.webp) or [see the full board](screenshots/jumpstart-keywords.jpg).
@@ -27,13 +29,24 @@ On the full Jumpstart table, the ability markers beside creatures use the same c
 
 ### Animation and sound
 
-The deck deals the opening hand. When you cast, trails show which lands paid for the spell. An attacker pulls back and lunges at its target. Damage appears in bursts, and the life badge shows the total change. When a creature dies, its face cracks into pieces. A creature that returns to hand or goes into exile stays intact.
+The deck deals the opening hand. When you cast, trails show which lands paid for the spell. An attacker pulls back and lunges at its target. Damage appears in bursts. Follow the life badge to see each damage step and any life gained. When a creature dies, its face cracks into pieces. A creature that returns to hand or goes into exile stays intact.
 
 [Watch a flying attack, a Deathtouch trade and Trample damage](screenshots/jumpstart-combat-motion.webp).
 
 - **Flying** carries the attacker across the table. A creature with Reach or Flying can still block it.
 - **Deathtouch** marks the creature that took damage with a green splash and skull. A blocker can deal Deathtouch damage too. The splash gives players no poison counters.
 - **Trample** sends the excess damage past the blocker. A 4/4 Rhino blocked by a 1/1 can send 3 through. Follow the amber arrows to the life total. An unblocked Rhino deals all 4 directly.
+
+[Watch the other eight abilities](screenshots/jumpstart-keyword-effects.webp).
+
+- **Haste** leaves a fiery trail. The creature can attack the turn it enters.
+- **Lifelink** sends a pink heart to the creature’s controller. A 2/2 that deals 2 damage gains its controller 2 life, even if it dies.
+- **First strike** cuts across the target in gold. If the hit kills an ordinary blocker, that blocker never gets to hit back.
+- **Double strike** adds a blue return cut if the creature deals damage again. If a 1/1 dies to the first strike, the attacker stays blocked. Without Trample, the second hit cannot reach the player.
+- **Vigilance** shows a shield. Attacking leaves this creature untapped, so it can block on the next turn.
+- **Menace** shows violet claws. It takes at least two creatures to block this attacker.
+- **Reach** sends up a teal arrow when the creature catches a flyer.
+- **Flash** brings a burst of lightning. Cast Wind Strider before choosing blocks and it can block immediately.
 
 Open **☰ → Animation speed** for **Full**, **Quick** or **Off**. Turn on **Sound effects** there for paper, impact and shattering sounds. Sound starts off. These settings apply to computer duels. You can still play or undo while effects are running. A device request for reduced motion takes priority.
 
@@ -104,7 +117,7 @@ Hover over an underlined word or use Tab to focus it. Click, tap or press Enter 
 
 Right-click one of your face-up cards or a card in your own hand and choose **Explain this card**. The guide links its type, cost, stats and rules text to the same definitions. **Jumpstart guide → Glossary** searches the full list. The **Abilities** tab uses examples from your battlefield, hand and deck first. Practice progress stays in this browser.
 
-**Try combat** lets you compare blockers against flying, deathtouch and trample without changing the real game. **Turn guide** explains what happens when. Like the rest of Commander Table, players handle responses, effects, damage and life totals themselves.
+**Try combat** lets you try three decisions for each of 11 abilities without changing the real game. Pick Lifelink, block with the 3/3 and compare both life totals. Then try Double strike against each blocker and with no block. **Turn guide** explains what happens when. Like the rest of Commander Table, players handle responses, effects, damage and life totals themselves.
 
 ## Pre-con decks (no deck yet?)
 

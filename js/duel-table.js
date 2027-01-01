@@ -29,6 +29,27 @@
     }).join('');
   }
 
+  // Compact reminders for hand-sized cards. Timing, targets and exceptions
+  // stay in the full card, accessible from the same info button on touch.
+  const summaries = {
+    'Elvish Visionary':'On entry · Draw 1', 'Grasping Scoundrel':'+1/+0 attacking',
+    'Watertrap Weaver':'On entry · Freeze', 'Shambling Ghoul':'Enters tapped',
+    'Triton Shorestalker':'Can’t be blocked',
+    'Moment of Triumph':'+2/+2 · Gain 2 life', 'Divine Arrow':'4 to attacker or blocker',
+    Arrest:'No attacks, blocks or activations', 'Defiant Strike':'+1/+0 · Draw 1',
+    Pacifism:'Can’t attack or block', Rebuke:'Destroy attacker',
+    'One With the Wind':'+2/+2 · Flying', 'Drag Under':'Return · Draw 1',
+    Unsummon:'Return creature', Slimebind:'−4/−0', Divination:'Draw 2',
+    Leap:'Flying · Draw 1', Disperse:'Return nonland', 'Crippling Chill':'Freeze · Draw 1',
+    Disfigure:'−2/−2', "Night's Whisper":'Draw 2 · Lose 2 life',
+    "Eyeblight's Ending":'Destroy non-Elf', 'Raise Dead':'Graveyard to hand',
+    'Reave Soul':'Destroy power 3 or less', "Ob Nixilis's Cruelty":'−5/−5 · Exile if lethal',
+    Shock:'2 damage', 'Brute Strength':'+3/+1 · Trample', 'Bathe in Dragonfire':'4 to creature',
+    'Kindled Fury':'+1/+0 · First strike', 'Volcanic Hammer':'3 damage', 'Giant Growth':'+3/+3',
+    'Bite Down':'Deal power as damage', 'Clear Shot':'+1/+1 · Deal power',
+    'Prey Upon':'Fight', "Predator's Strike":'+3/+3 · Trample', 'Band Together':'Up to 2 deal power'
+  };
+
   const seat = i => i ? 'Computer' : 'You';
   const phases = { main1: 'Main 1', attack: 'Attack', block: 'Block', tricks: 'Damage', main2: 'Main 2' };
   const layouts = { side: ['▥','Sidebar'], grid: ['▦','Grid'], stage: ['▤','Stage'] };
@@ -133,10 +154,12 @@
       const mark = attacker ? 'Attacking' : blocking ? 'Blocking' : c.frozen ? 'Frozen' : c.tapped ? 'Tapped' :
         field && c.sick && !stats.abilities.includes('haste') ? 'New' : '';
       const legal = choices.some(a => a.id === c.id);
-      const skills = d.kind==='creature' ? badges(stats.abilities,d.abilities) : '';
+      const skills = badges(stats.abilities,d.abilities);
       const auras = c.auras?.map(x=>x.name).join(' · ');
-      const text = land ? d.thriving ? 'Enters tapped' : 'Basic land' :
-        auras || stats.abilities.map(name).join(' · ') || d.type.split(' — ').at(-1);
+      const type = land ? (d.thriving ? 'Land' : 'Basic Land') :
+        d.kind==='creature' ? 'Creature' : d.type.includes('Aura') ? 'Aura' : d.type.split(' — ')[0];
+      const text = land ? (d.thriving ? 'Enters tapped' : '') :
+        summaries[c.name] || (!skills && d.type.split(' — ')[1]);
       const tilt = zone === 'hand' ? (i - (n-1)/2) * Math.min(1.7, 11/n) : 0;
       const tags = [legal && 'legal', pick?.id === c.id && 'suggest', attacker && 'attacking',
         blocking && 'blocking', c.tapped && 'used', land && 'land'].filter(Boolean).join(' ');
@@ -147,13 +170,17 @@
       return `<div class="duel-card c${d.color} ${tags}" data-id="${c.id}" style="${cardArt(c)};--tilt:${tilt}deg;--arc:${tilt*tilt*.34}px">
         <div class="duel-face">
           <button type="button" class="duel-action" data-do="card" data-value="${c.id}" aria-label="${esc(aria)}" draggable="${legal}"></button>
-          <span class="duel-art"><span class="duel-cost">${mana}</span>
-            ${skills && auras ? '<small class="duel-aura">Aura</small>' : ''}</span>
-          <strong>${esc(nameLine)}</strong>
-          ${skills ? `<span class="duel-traits">${skills}</span>` : `<span class="duel-line">${esc(text)}</span>`}
+          <span class="duel-title"><strong>${esc(nameLine)}</strong></span>
+          <span class="duel-art">
+            <span class="duel-cost">${mana}</span>
+            <button class="duel-info" data-do="info" data-value="${c.id}" aria-label="Explain ${esc(nameLine)}">i</button>
+            ${auras ? '<small class="duel-aura">Aura</small>' : ''}
+          </span>
+          <span class="duel-type">${esc(type)}</span>
+          ${skills ? `<span class="duel-traits">${skills}</span>` : ''}
+          ${text ? `<span class="duel-line">${esc(text)}</span>` : ''}
           <span class="duel-bottom">${power ? `<b>${esc(power)}</b>` : ''}${c.damage ? `<em>${esc(c.damage)} dmg</em>` : ''}</span>
         </div>
-        <button class="duel-info" data-do="info" data-value="${c.id}" aria-label="Explain ${esc(nameLine)}">i</button>
         ${mark ? `<span class="duel-mark">${mark}</span>` : ''}
       </div>`;
     }

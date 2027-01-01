@@ -49,18 +49,30 @@ const { installScryfallStub } = require('./scryfall-stub.cjs');
     assert.match(await p.locator('.js-progress').innerText(), /1 of 10/);
     await click('[data-pane="combat"]');
     await p.waitForFunction(()=>!!window.CTJumpFX);
-    const practiceEffects='.js-soaring,.js-venom,.js-surplus';
-    for (const [id, totals] of Object.entries({ flying: [16,20,16], deathtouch: [20,20,18], trample: [16,19,14] })) {
+    const practiceEffects='.js-soaring,.js-venom,.js-surplus,.js-charm';
+    for (const [id, totals] of Object.entries({
+      flying:[16,20,16], deathtouch:[20,20,18], trample:[16,19,14], lifelink:[20,20,18],
+      'first-strike':[20,20,18], 'double-strike':[20,20,18], haste:[20,20,19],
+      vigilance:[20,20,19], menace:[17,20,17], reach:[18,20,18], flash:[20,20,18]
+    })) {
       await click('[data-case="' + id + '"]');
       for (const [i, life] of totals.entries()) {
         await click('[data-block="' + i + '"]');
         assert.equal(await p.locator('.js-result b').innerText(), '20 → ' + life + ' life');
-        assert.equal(await p.locator('.js-soaring').count(), Number(id==='flying'));
+        const flying=id==='flying' || id==='reach';
+        assert.equal(await p.locator('.js-soaring').count(), Number(flying));
+        const cues=await p.locator('.js-charm').evaluateAll(nodes=>nodes.map(el=>el.dataset.cue));
+        const expected=id==='double-strike' && i>0 ? ['strike','strike'] :
+          id.endsWith('-strike') ? ['strike'] : flying && i===1 ? ['reach'] :
+          ['lifelink','haste','vigilance','menace'].includes(id) || (id==='flash' && !i) ? [id] : [];
+        assert.deepEqual(cues,expected,id+' #'+i);
         assert.equal(await p.locator('.js-venom').count(), Number(id==='deathtouch' && i<2));
+        if (id==='lifelink') assert.match(await p.locator('.js-demo-owner').innerText(),/20 → 22/);
         if (id==='trample' && i<2) assert.equal(await p.locator('.js-surplus').textContent(), 'Trample −'+(20-life));
         else assert.equal(await p.locator('.js-surplus').count(),0);
       }
     }
+    await click('[data-case="trample"]');
     await p.emulateMedia({reducedMotion:'reduce'});
     await click('[data-block="0"]');
     assert.equal(await p.locator(practiceEffects).count(),0);

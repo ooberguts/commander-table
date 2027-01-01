@@ -8,11 +8,15 @@ Play Jumpstart against the computer on your own device or learn Magic with a fri
 
 ## Jumpstart in motion
 
+Follow the flame behind **Goblin Chariot**, then watch **Mesa Unicorn** send 2 life back even as it dies. **Youthful Knight** strikes first. **Fencing Ace** hits twice, taking the opponent from 20 to 19 to 18. The last four plays show **Vigilance**, **Menace**, **Reach** and **Flash**.
+
+[![Eight ability effects in a Jumpstart duel](docs/screenshots/jumpstart-keyword-effects.webp)](docs/screenshots/jumpstart-keyword-effects.webp)
+
 Watch **Wind Drake** fly past a ground creature, **Midnight Assassin** meet a blocker with Reach, and **Stampeding Rhino** push 3 damage through a 1/1. The green splash shows Deathtouch. The amber trail carries Trample damage to the player.
 
 [![Three combat examples from the Jumpstart computer duel](docs/screenshots/jumpstart-combat-motion.webp)](docs/screenshots/jumpstart-combat-motion.webp)
 
-These effects play when the computer duel resolves damage. On the manual table, open **Jumpstart guide → Try combat** to replay the three abilities with different blockers.
+The computer duel plays the effects as spells and damage resolve. On the manual table, open **Jumpstart guide → Try combat** for **11 abilities** with three choices each. Block Fencing Ace with a 1/1, then try **No block**. Which choice stops the second hit?
 
 Follow a spell from the lands that paid for it to the battlefield. Watch two creatures trade damage and shatter. Open **☰** during a computer duel to choose **Full**, **Quick** or **Off** and enable optional sound effects.
 
@@ -21,6 +25,10 @@ Follow a spell from the lands that paid for it to the battlefield. Watch two cre
 [How the effects work and what we learned from five digital card games](docs/JUMPSTART-EFFECTS.md)
 
 ## Read a creature at a glance
+
+The computer duel gives each card a color frame, name, mana cost and art. Look below the art for the card type and short reminders. A creature’s power and toughness are in the bottom right. Hover to enlarge the card or tap **i** to read its rules.
+
+[![Midnight Assassin in the new frame with the full card preview, two badges and a summoning sickness reminder](docs/screenshots/jumpstart-card.jpg)](docs/screenshots/jumpstart-card.jpg)
 
 Midnight Assassin has **Flying** and **Deathtouch**. The blue wings flap and the green skull glows as it lands. In a computer duel, tap either badge to see a rule and a combat example. Follow **Reach** to find out what can block it. [See the full table with both abilities](docs/screenshots/jumpstart-keywords.jpg).
 

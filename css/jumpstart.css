@@ -382,6 +382,7 @@ body:not(.view-stage) #game.jump-table #table:not(.grid-mine) #myRow:not(.ct-han
   background:linear-gradient(#812d0d,#341507); border:2px solid #ffbc58;
   border-radius:20px; box-shadow:0 0 12px #ff811c,0 2px 5px #000;
 }
+.js-demo-owner { text-align:center; color:#ffbdd5; font-weight:700; margin-bottom:6px; }
 .js-demo-lane { display:flex; gap:8px; justify-content:space-between; align-items:center; }
 .js-demo-unit,.js-demo-block {
   padding:8px; border-radius:9px; background:#161c2a; color:#fff0c8;
@@ -397,3 +398,19 @@ body:not(.view-stage) #game.jump-table #table:not(.grid-mine) #myRow:not(.ct-han
   .js-demo-lane b { font-size:16px; }
   .js-demo-block { padding:6px 3px; font-size:12px; }
 }
+
+.js-charm {
+  position:fixed; top:0; left:0; z-index:35; display:flex; align-items:center;
+  color:var(--glint,#ffed9f); filter:drop-shadow(0 2px 2px #050917) drop-shadow(0 0 8px var(--glow,#ffaf30));
+  font:700 18px/1 var(--hub-serif,Georgia,serif); pointer-events:none; white-space:nowrap;
+}
+.js-charm svg { width:48px; height:48px; fill:currentColor; stroke:#fff7ce; stroke-width:2; }
+.js-charm[data-cue=lifelink],.js-charm[data-cue=strike] {
+  background:#281927f5; border:1px solid currentColor; border-radius:20px; padding:5px 10px;
+}
+.js-charm[data-cue=lifelink] { --glint:#ffb0ca; --glow:#ff126f; gap:5px; }
+.js-charm[data-cue=lifelink] svg { width:23px; height:23px; fill:#ff4777; }
+.js-charm[data-cue=haste] { --glint:#ffb132; --glow:#ff4411; }
+.js-charm[data-cue=reach] { --glint:#68efbb; --glow:#19cf94; }
+.js-charm[data-cue=menace] { --glint:#e495ff; --glow:#a238ff; }
+.js-charm[data-cue=flash] { --glint:#f9feff; --glow:#779cff; }

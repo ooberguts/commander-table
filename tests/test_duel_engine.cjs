@@ -76,9 +76,32 @@ for (const [name,zone] of [['Reave Soul','graveyard'],["Ob Nixilis's Cruelty",'e
   advance(s);
   const events=[];
   assert.ok(D.act(s,valid(s,'next'),()=>.5,events));
-  assert.equal(events.filter(e=>e.type==='hit' && e.id===a.id && e.step==='first').length,1);
+  assert.deepEqual(events.filter(e=>e.type==='hit' && e.id===a.id).map(e=>[e.step,e.blade]),[['first','first']]);
   assert.equal(events.filter(e=>e.id===b.id && e.zone==='graveyard').length,1);
   assert.equal(events.filter(e=>e.type==='hit' && e.id===b.id).length,0);
+}
+
+{
+  const s=field(), a=creature(s,1,'Child of Night'), b=creature(s,0,'Mesa Unicorn');
+  block(s,a); use(s,'block',b.id,a.id); advance(s);
+  const events=[];
+  D.act(s,valid(s,'next'),rng,events);
+  assert.deepEqual(events.filter(e=>e.lifelink).map(e=>[e.owner,e.amount]),[[1,2],[0,2]]);
+  assert.deepEqual(s.players.map(p=>p.life),[22,22],'both players gain life even in a lethal trade');
+}
+{
+  const s=field(), a=creature(s,1,'Grizzly Bears'), b=creature(s,0,'Walking Corpse');
+  block(s,a); use(s,'block',b.id,a.id); advance(s);
+  play(s,'Kindled Fury',b);
+  const events=[];
+  D.act(s,valid(s,'next'),rng,events);
+  assert.deepEqual(events.filter(e=>e.type==='hit').map(e=>[e.id,e.blade]),[[b.id,'single']],
+    'temporary first strike on a blocker works before cleanup');
+}
+{
+  const s=field(), target=creature(s,1,'Grizzly Bears'), aura=put(s,0,'hand','Slimebind'), events=[];
+  D.act(s,valid(s,'play',aura.id,target.id),rng,events);
+  assert.equal(events[0].flash,true,'flash also applies to an Aura');
 }
 
 {

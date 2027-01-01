@@ -213,12 +213,20 @@
   }
   // Optional visual cues describe resolved public actions. Keep them out of
   // snapshots, undo, forecasts and the random stream used to play a game.
-  function deal(s, source, target, amount, effects, step, attacker) {
+  function deal(s, source, target, amount, effects, step, attacker, blocker) {
     if (amount <= 0) return;
     // Record what actually connected, before death, cleanup or a bot turn
     // removes a blocker or clears a temporary ability. A flying blocker stays put.
     const player = typeof target === 'number';
-    effects?.push({ type:'hit', id:source.id, target:player ? -1-target : target.id, amount, step,
+    const combatant=attacker || blocker;
+    effects?.push({ type:'hit', id:source.id, owner:source.owner, target:player ? -1-target : target.id, amount, step,
+      lifelink:has(def(source),'lifelink'),
+      blade:combatant && has(combatant,'double-strike') ? (step==='first'?'first':'second') :
+        step==='first' ? 'single' : null,
+      haste:!!attacker && has(attacker,'haste'),
+      menace:!!attacker && has(attacker,'menace'),
+      vigilance:!!attacker && has(attacker,'vigilance'),
+      reach:!!attacker && !player && has(attacker,'flying') && has(def(target),'reach'),
       flying: !!attacker && has(attacker,'flying'),
       deathtouch: !player && has(def(source),'deathtouch'),
       trample: player && !!attacker && has(attacker,'trample') && s.blocked.includes(source.id) });
@@ -281,7 +289,8 @@
       return;
     }
     const paid = payment(p, d.cost, d.color);
-    effects?.push({ type:d.kind, id:c.id, owner:n, color:d.color, target:action.target, paid:paid.map(l=>l.id) });
+    effects?.push({ type:d.kind, id:c.id, owner:n, color:d.color, target:action.target,
+      flash:has(d,'flash'), haste:has(d,'haste'), paid:paid.map(l=>l.id) });
     paid.forEach(l => { l.tapped = true; });
     const board = p.creatures.concat(other.creatures);
     const target = find(board.concat(other.lands, p.lands, p.graveyard, board.flatMap(x => x.auras)), action.target);
@@ -368,7 +377,7 @@
           const amount = !trample && i === blockers.length - 1 ? left : Math.min(left, lethal);
           deal(s, a, b, amount, effects, early ? 'first' : 'normal', st);
           left -= amount;
-          if (strikes(guard, early)) deal(s, b, a, guard.p, effects, early ? 'first' : 'normal');
+          if (strikes(guard, early)) deal(s, b, a, guard.p, effects, early ? 'first' : 'normal', null, guard);
         });
         if (!s.blocked.includes(a.id) || trample) deal(s, a, 1 - s.active, left, effects, early ? 'first' : 'normal', st);
       }

@@ -5,9 +5,10 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const file=pathToFileURL(path.resolve(__dirname,'../duel.html')).href;
-const overlay='.js-soaring,.js-surplus,.js-venom,.js-fx-surface,.js-shatter,.jf-previous-life';
-function fixture([attacker,blocker,speed='full',extra=[]]) {
-  const pair=['learn_venom',attacker==='Stampeding Rhino'?'learn_stampede':'learn_wings'];
+const overlay='.js-soaring,.js-surplus,.js-venom,.js-fx-surface,.js-shatter,.jf-previous-life,.js-charm';
+function fixture([attacker,blocker,speed='full',extra=[],cast=false]) {
+  const pack=CTTeachingPacks.find(d=>d.colors!=='B' && d.cards.some(([,name])=>name===attacker));
+  const pair=['learn_venom',pack?.id || 'learn_wings'];
   const bot=['learn_watch','learn_canopy'];
   const s=CTDuel.create(pair,bot,()=>.35);
   const [home,rival]=s.players;
@@ -21,20 +22,22 @@ function fixture([attacker,blocker,speed='full',extra=[]]) {
   }
   for(const p of s.players) {
     p.library.push(...p.hand.splice(0));
-    const lands=p===home?['Swamp',pair[1]==='learn_wings'?'Island':'Forest']:['Forest','Plains'];
-    for(let i=0;i<5;i++) pick(p,lands[i%2],'lands').tapped=true;
-    for(const name of (p===home?['Cursed Minotaur','Gloomhunter','Zombie Goliath']:['Elvish Visionary','Standing Troops','Siege Mastodon'])) pick(p,name,'hand');
+    const lands=p===home?['Swamp',({G:'Forest',U:'Island',W:'Plains',R:'Mountain'})[pack?.colors || 'U']]:['Forest','Plains'];
+    for(let i=0;i<5;i++) pick(p,lands[i%2],'lands').tapped=!cast;
+    for(const name of (p===home?[attacker==='Cursed Minotaur'?'Walking Corpse':'Cursed Minotaur','Gloomhunter','Zombie Goliath']:['Elvish Visionary','Standing Troops','Siege Mastodon'])) pick(p,name,'hand');
   }
-  const a=pick(home,attacker,'creatures');
-  a.tapped=true; a.gained=extra;
-  pick(home,'Child of Night','creatures');
+  const a=pick(home,attacker,cast?'hand':'creatures');
+  a.tapped=!cast && !CTDuelCards[a.name].abilities.includes('vigilance'); a.gained=extra;
+  pick(home,attacker==='Child of Night'?'Typhoid Rats':'Child of Night','creatures');
   if(blocker){
-    const b=pick(rival,blocker,'creatures');
-    s.blocks[b.id]=a.id;
+    for (const name of [blocker].flat()) {
+      const b=pick(rival,name,'creatures');
+      s.blocks[b.id]=a.id;
+    }
     s.blocked=[a.id];
   }
   pick(rival,'Mesa Unicorn','creatures');
-  s.phase='tricks'; s.turn=6; s.attackers=[a.id];
+  s.phase=cast?'main1':'tricks'; s.turn=6; s.attackers=cast?[]:[a.id];
   localStorage.setItem('ct.offline.duel.1',JSON.stringify({state:s,pair,bot,tips:'guided',opponent:'mirror'}));
   localStorage.setItem('ct.duel.effects',JSON.stringify({speed,sound:false}));
 }
@@ -55,6 +58,33 @@ function fixture([attacker,blocker,speed='full',extra=[]]) {
       return state();
     }
     const count=s=>p.locator(s).count();
+    const cue=id=>p.locator(`.js-charm[data-cue="${id}"]`);
+    const linked=await resolve('Child of Night','Giant Spider');
+    assert.equal(linked.players[0].life,22,'damage still gains life in a trade');
+    assert.equal(await cue('lifelink').textContent(),'+2');
+    assert.equal(await count('.jf-previous-life'),1);
+    await resolve('Youthful Knight','Willow Elf');
+    assert.deepEqual(await cue('strike').allTextContents(),['First strike']);
+    const twice=await resolve('Fencing Ace',null);
+    assert.equal(twice.players[1].life,18);
+    assert.deepEqual(await cue('strike').allTextContents(),['Double strike I','Double strike II']);
+    assert.deepEqual(await p.locator('.jf-previous-life').allTextContents(),['20','19']);
+    await resolve('Fencing Ace','Willow Elf');
+    assert.deepEqual(await cue('strike').allTextContents(),['Double strike I'],'no second hit on dead blocker');
+    for(const [name,blocker,kind] of [
+      ['Goblin Chariot',null,'haste'],['Standing Troops',null,'vigilance'],
+      ['Cursed Minotaur',['Willow Elf','Giant Spider'],'menace'],['Wind Drake','Giant Spider','reach']
+    ]) {
+      await resolve(name,blocker);
+      assert.equal(await cue(kind).count(),1,kind);
+    }
+    for (const [name,kind] of [['Wind Strider','flash'],['Raging Goblin','haste']]) {
+      await p.evaluate(fixture,[name,null,'full',[],true]);
+      await p.reload();
+      await p.click('[data-do=resume]');
+      await p.click(`.home .duel-hand .duel-action[aria-label^="${name}"]`,{position:{x:8,y:8}});
+      assert.equal(await cue(kind).count(),1,'cast '+kind);
+    }
     const unblocked=await resolve('Midnight Assassin',null);
     assert.equal(unblocked.players[1].life,19);
     assert.equal(await count('.js-soaring .js-plume'),2);
@@ -101,6 +131,6 @@ function fixture([attacker,blocker,speed='full',extra=[]]) {
     assert.deepEqual(await resolve('Midnight Assassin',null),unblocked);
     assert.equal(await count(overlay),0);
     assert.deepEqual(errors,[]);
-    console.log('PASS resolved flight, reach, deathtouch on both sides, trample amount, grants, undo, cleanup, Off and reduced motion');
+    console.log('PASS all eleven ability effects, separate strikes, lethal blocks, grants, motion preferences, layouts, undo and cleanup');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -186,20 +186,21 @@
   function hideInFlight(scene,el,start) {
     scene.animate(el,[{opacity:0},{opacity:0}],start,fx.flightTime+fx.returnTime);
   }
-  function lunge(scene,p,q,delay) {
+  function lunge(scene,p,q,delay,blade) {
     if (!p || !q) return;
     const dx=q.x-p.x,dy=q.y-p.y,d=Math.max(1,Math.hypot(dx,dy));
-    const shift=k=>`translate(${dx/d*k}px,${dy/d*k}px)`;
+    const bank=blade==='second'?1:blade?-1:0;
+    const shift=k=>`translate(${dx/d*k}px,${dy/d*k+bank*25}px) rotate(${bank*12}deg)`;
     const el=ghost(scene,p);
     scene.animate(el,[
       { transform:'translate(0,0) scale(1)',opacity:0 },
       { transform:shift(-13)+' scale(1.08)',opacity:1,offset:.23,easing:'cubic-bezier(.66,0,.85,.45)' },
-      { transform:shift(Math.max(d*.58,d-Math.max(42,q.w*.74)))+' scale(1.1)',opacity:1,offset:.54 },
+      { transform:shift(Math.max(d*.58,d-Math.max(42,q.w*.74)))+' scale(1.1)',opacity:1,offset:.58,easing:'ease-out' },
       { transform:shift(0)+' scale(1)',opacity:0 }
-    ],delay,420,'ease-out');
+    ],delay,420,'linear');
     scene.animate(el,[{visibility:'visible'},{visibility:'visible'}],delay,420);
     el.style.visibility='hidden';
-    scene.arc(p,q,'gold',delay+80,166,.28);
+    scene.arc(p,q,blade==='second'?'U':'gold',delay+80,166,bank || .28);
   }
   function victory(scene,winner,delay) {
     const box=scene.mount(document.createElement('div'));
@@ -217,8 +218,8 @@
   }
   // Keep the committed total available to the controls and assistive tech.
   // Cover just the digits until impact. Cancelling the scene reveals them.
-  function holdTotal(scene,box,total,until) {
-    if (!box || !until) return;
+  function holdTotal(scene,box,total,start,until) {
+    if (!box || until<=start) return;
     const digits=$('.lifeN',box.el), r=point(digits);
     if (!r) return;
     const old=scene.mount(document.createElement('b')), look=getComputedStyle(digits);
@@ -226,8 +227,8 @@
     old.textContent=total;
     Object.assign(old.style,{position:'fixed',left:r.x+'px',top:r.y+'px',translate:'-50% -50%',
       zIndex:25,font:look.font,color:look.color,visibility:'hidden'});
-    scene.animate(old,[{visibility:'visible'},{visibility:'visible'}],0,until);
-    scene.animate(digits,[{opacity:0},{opacity:0}],0,until);
+    scene.animate(old,[{visibility:'visible'},{visibility:'visible'}],start,until-start);
+    scene.animate(digits,[{opacity:0},{opacity:0}],start,until-start);
   }
   function resolve(before,events,action,winner) {
     const hits=events.filter(e=>e.type==='hit');
@@ -243,13 +244,17 @@
     const spot=id=>id<0?after.seats[-id-1]?.life:now(id) || prior(id);
     let castAt=0, clashAt=0, last=0, broken=0;
     const hitTimes=new Map(), impacts=new Map(), launched=new Set();
-    const flights=new Map(), lastBlock=new Map();
+    const flights=new Map(), lastBlock=new Map(), flows=new Map();
+    const totals=[new Map(),new Map()];
+    const changeLife=(i,at,amount)=>{
+      totals[i].set(at,(totals[i].get(at)||0)+amount);
+    };
     const airborne=new Set(hits.filter(h=>h.flying).map(h=>h.id+':'+h.step));
     const first=hits.filter(h=>h.step==='first');
     const contact=step=>hits.some(h=>h.step===step && h.flying)?fx.flightTime:244;
     const firstDuration=first.length ? contact('first')+Math.max(
-      first.some(h=>h.trample)?fx.spillTime:0,first.some(h=>h.flying)?fx.returnTime:215) : 0;
-    let firstHit=Infinity;
+      first.some(h=>h.trample)?fx.spillTime:0,first.some(h=>h.flying)?fx.returnTime:395) : 0;
+    const sounds=new Set();
     for (const event of events) {
       const {id,target,color,owner,type}=event;
       if (type==='leave') {
@@ -272,7 +277,10 @@
             if (!flights.has(id)) flights.set(id,[]);
             flights.get(id).push(start);
             hideInFlight(scene,now(id)?.el,start);
-          } else if (!event.trample) lunge(scene,source,victim,contactAt-244);
+          } else if (!event.trample) lunge(scene,source,victim,contactAt-244,event.blade);
+          if (event.haste) fx.fire(scene,source,victim,start,contactAt-start);
+          if (event.vigilance) fx.guard(scene,'vigilance',source,contactAt+100);
+          if (event.menace) fx.guard(scene,'menace',source,start);
         }
         // Route excess through the last blocker actually assigned damage in
         // this step. A removed blocker has no position to hit a second time.
@@ -286,13 +294,22 @@
           }
         }
         if (airborne.has(target+':'+event.step)) at+=fx.returnTime;
+        if (target<0) changeLife(-target-1,at,-event.amount);
+        // One return path per source and damage step, even when its damage
+        // was split among blockers or it died before the board re-rendered.
+        if (event.lifelink) {
+          const flow=flows.get(strike);
+          flows.set(strike,{owner,source,at:Math.max(at,flow?.at||0),amount:(flow?.amount||0)+event.amount});
+        }
         if (victim) {
+          if (event.reach) fx.guard(scene,'reach',victim,start);
           const key=target+':'+event.step+':'+at;
           const other=impacts.get(key);
           const amount=event.amount+(other?.amount || 0);
-          impacts.set(key,{p:victim,amount,at,life:target<0,venom:event.deathtouch || other?.venom});
+          impacts.set(key,{p:victim,amount,at,life:target<0,venom:event.deathtouch || other?.venom,
+            blade:event.blade || other?.blade});
         }
-        firstHit=Math.min(firstHit,contactAt);
+        sounds.add(contactAt);
         hitTimes.set(target,Math.max(hitTimes.get(target) || 0,at));
         last=Math.max(last,at);
         continue;
@@ -307,6 +324,8 @@
         scene.arc(origin,focus,origin?.color || color,start+i*14,255,i%2?-1:1);
         scene.pulse(origin,color,start);
       }
+      if (event.haste) fx.fire(scene,source,dest,start,370);
+      if (event.flash) fx.guard(scene,'flash',focus,start+80);
       if (type==='creature' || type==='land') {
         moveCard(scene,source,dest,start,!!owner);
         scene.bloom(dest,color,at-35,Math.max(44,Math.min(100,(dest?.w||95)*.8)));
@@ -318,11 +337,18 @@
       }
       last=Math.max(last,at); clashAt=Math.min(430,at); castAt=Math.min(460,castAt+165);
     }
-    if (hits.length) cue('hit',firstHit*scene.rate);
-    for (const {p,at,amount,life,venom} of impacts.values()) {
+    for (const at of sounds) cue('hit',at*scene.rate);
+    for (const {owner,source,at,amount} of flows.values()) {
+      const end=at+fx.flowTime;
+      fx.lifeFlow(scene,source || before.seats[owner].units,after.seats[owner].life,amount,at);
+      changeLife(owner,end,amount);
+      last=Math.max(last,end);
+    }
+    for (const {p,at,amount,life,venom,blade} of impacts.values()) {
+      if (blade) fx.blade(scene,p,at,blade);
       if (venom) fx.venom(scene,p,at);
       else scene.bloom(p,'R',at,Math.min(96,38+amount*7),'strike');
-      if (!life) scene.number(p,-amount,at+25);
+      if (!life) scene.number(p,-amount,at+25,false,blade && blade!=='second'?585:820);
       scene.pulse(p,venom?'G':'R',at);
     }
     let drawIndex=0;
@@ -350,12 +376,20 @@
       if (p.blocking && !prev.blocking) scene.bloom(p,'U',0,48,'ready');
     }
     for (const [i,seat] of after.seats.entries()) {
-      const diff=seat.total-before.seats[i].total, at=hitTimes.get(-i-1) ?? last;
-      if (!diff) continue;
-      if (hitTimes.has(-i-1)) holdTotal(scene,seat.life,before.seats[i].total,at);
-      scene.number(seat.life,diff,at,true);
-      scene.pulse(seat.life,diff>0?'heal':'R',at);
-      if (diff>0) { scene.bloom(seat.life,'heal',at,41,'ready'); cue('heal',at*scene.rate); }
+      // Keep the two steps of double strike separate. Account for other
+      // life changes (such as a spell) using the final engine total.
+      const track=totals[i];
+      let value=before.seats[i].total, previous=0;
+      const rest=seat.total-value-[...track.values()].reduce((a,b)=>a+b,0);
+      if (rest) changeLife(i,last,rest);
+      for(const [at,diff] of [...track].sort(([a],[b])=>a-b)) {
+        if (!diff) continue;
+        holdTotal(scene,seat.life,value,previous,at);
+        scene.number(seat.life,diff,at,true,track.size>1?585:820);
+        scene.pulse(seat.life,diff>0?'heal':'R',at);
+        if (diff>0) { scene.bloom(seat.life,'heal',at,41,'ready'); cue('heal',at*scene.rate); }
+        value+=diff; previous=at;
+      }
     }
     if (winner!==null) victory(scene,winner,last+240);
     scene.play();
