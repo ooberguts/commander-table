@@ -107,6 +107,21 @@ const overlay='.js-shatter,.js-fx-surface,.jf-card,.jf-flight,.jf-result';
     };
     await move('battlefield');
     await table.locator('.js-fx-surface').waitFor({state:'attached'});
+    // The fixture has no printed card text. Add two markers through the table,
+    // then check both the Jumpstart cues and the normal table fallback.
+    await table.evaluate(()=>CT.act(()=>{CT.S.me.zones.battlefield[0].st=['deathtouch','flying'];}));
+    const icon=label=>table.locator('#myBf .cstat .ability[aria-label="'+label+'"]').first();
+    const color=label=>icon(label).evaluate(el=>getComputedStyle(el).color);
+    const animation=label=>icon(label).evaluate(el=>getComputedStyle(el.querySelector('svg')).animationName);
+    await icon('Flying').hover();
+    assert.equal(await color('Flying'),'rgb(118, 230, 255)');
+    assert.equal(await color('Deathtouch'),'rgb(178, 247, 101)');
+    assert.equal(await animation('Flying'),'ja-soar');
+    assert.equal(await animation('Deathtouch'),'ja-venom');
+    await table.evaluate(()=>CTPrefs.set('animations','minimal'));
+    assert.equal(await animation('Flying'),'none');
+    await table.evaluate(()=>CTPrefs.set('animations','full'));
+    await table.mouse.move(0,0);
     await move('exile');
     assert.equal(await table.locator('.js-shatter').count(),0);
     await move('battlefield');
@@ -117,8 +132,15 @@ const overlay='.js-shatter,.js-fx-surface,.jf-card,.jf-flight,.jf-result';
     await move('battlefield');
     await move('graveyard');
     assert.equal(await table.locator(overlay).count(),0);
-    await table.evaluate(()=>{CTPrefs.set('animations','full');document.querySelector('#game').classList.remove('jump-table');});
+    // Switch out of Jumpstart before rendering again. A normal render derives
+    // the table class from S.jumpstart, including when a setting changes.
+    await table.evaluate(()=>{CT.S.jumpstart=null; CTPrefs.set('animations','full');});
+    await move('battlefield');
+    await table.evaluate(()=>CT.act(()=>{CT.S.me.zones.battlefield[0].st=['flying'];}));
+    await icon('Flying').hover();
     assert.equal(await table.evaluate(()=>!!CTJumpFX.enabled()),false);
+    assert.notEqual(await color('Flying'),'rgb(118, 230, 255)');
+    assert.equal(await animation('Flying'),'none');
     assert.deepEqual(errors,[]);
     console.log('PASS full table • Jumpstart-only observer, public graveyard vs exile, motion preferences');
   } finally { await browser.close(); }

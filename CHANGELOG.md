@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Drag cards to play or block. Hover to see which lands would pay for a spell, then inspect the highlighted words.
 - Preview combat damage, projected life totals and creature losses before resolving combat.
 - Watch the deal, mana payment, attacks and damage in Jumpstart duels. Choose Full, Quick or Off in the table menu and opt into sound effects.
+- Read animated Flying, Deathtouch and other ability badges during computer duels. Open each rule for a play example. The full Jumpstart table highlights the matching markers.
 - Cards that die break into pieces of their own faces. Return and exile keep the card intact. The full Jumpstart table checks public graveyard moves before showing a shatter.
 
 ### Changed

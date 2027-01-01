@@ -15,6 +15,16 @@ Open **`duel.html`** in the extracted folder and press **Play computer**. You ca
 5. When attacked, drag an untapped creature onto an attacker, or click the creature and pick its block. Review the preview, confirm blocks, then resolve damage. Click any phase in the turn strip for an explanation.
 6. Use **Undo** or **Ctrl/⌘ Z** to step back up to 25 decisions this session. Press **Space** with no control focused to advance. **☰ → Change decks** returns to setup. **Resume** reopens an unfinished duel when local storage is available. **Play again** keeps both decks and shuffles again.
 
+### Creature abilities
+
+In a computer duel, hover over a badge or focus it with the keyboard to read the rule. Click, tap or press **Enter** to pin the explanation. Follow an underlined word for the next rule. **Escape** takes you back one level. Reading a badge leaves the card where it is.
+
+Try **Venom + Cloud Wings**. Look for the blue wings and green skull on **Midnight Assassin**. Flying limits which creatures can block it. Deathtouch means even 1 damage it deals to a creature is usually lethal. [Watch both badges](screenshots/jumpstart-abilities.webp) or [see the full board](screenshots/jumpstart-keywords.jpg).
+
+A dashed border means the creature gained that ability. Open **i** to see whether it came from an attached Aura or lasts until the end of the turn. Small cards may show just the icons. You can always open **i** to read their names.
+
+On the full Jumpstart table, the ability markers beside creatures use the same colors. Hover over a marker to read its meaning.
+
 ### Animation and sound
 
 The deck deals the opening hand. When you cast, trails show which lands paid for the spell. An attacker pulls back and lunges at its target. Damage appears in bursts, and the life badge shows the total change. When a creature dies, its face cracks into pieces. A creature that returns to hand or goes into exile stays intact.

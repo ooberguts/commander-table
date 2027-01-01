@@ -14,6 +14,14 @@ Follow a spell from the lands that paid for it to the battlefield. Watch two cre
 
 [How the effects work and what we learned from five digital card games](docs/JUMPSTART-EFFECTS.md)
 
+## Read a creature at a glance
+
+Midnight Assassin has **Flying** and **Deathtouch**. The blue wings flap and the green skull glows as it lands. In a computer duel, tap either badge to see a rule and a combat example. Follow **Reach** to find out what can block it. [See the full table with both abilities](docs/screenshots/jumpstart-keywords.jpg).
+
+| Watch the badges appear | Open a rule during play |
+| --- | --- |
+| [![Midnight Assassin enters play, then both badges show their rules](docs/screenshots/jumpstart-abilities.webp)](docs/screenshots/jumpstart-abilities.webp) | [![Flying on Midnight Assassin with a link to Reach](docs/screenshots/jumpstart-flying.jpg)](docs/screenshots/jumpstart-flying.jpg) |
+
 ## Play offline
 
 Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. This mode runs without an account, room, server, card lookup or installation.

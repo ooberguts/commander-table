@@ -23,6 +23,7 @@ This comparison uses the studios’ design notes and product documentation. The 
 | Opening hand | The seven cards turn from their backs to their faces. Only the computer’s sleeves are visible. |
 | Paying for a spell | The lands selected by automatic payment turn sideways. Trails run from those sources toward the play. |
 | Entering play | White uses gold rays, blue uses curls, black uses violet thorns, red uses sparks and green uses leaves. The letters and rules text remain visible cues. |
+| Creature abilities | [Wings flap and a skull glows](screenshots/jumpstart-abilities.webp) when a creature with the corresponding ability enters a duel, attacks or blocks. A newly granted ability also lights up. Hover or tap a badge to explore its rule. |
 | Combat | The attacking card draws back, then lunges. A numbered burst marks damage. First strike and regular damage have separate beats. A life badge shows the net change to that player’s total. |
 | A creature dies | Bright cracks split its face into irregular pieces. Each piece keeps its portion of the art and type, turns in depth and falls away. A surviving creature waits before moving into the empty space. |
 | A creature changes zones | Exile moves the intact card to the exile pile. Returning a card to hand keeps it whole. Check the log for the precise cause of a move. |

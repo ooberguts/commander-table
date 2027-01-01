@@ -318,3 +318,47 @@ body:not(.view-stage) #game.jump-table #table:not(.grid-mine) #myRow:not(.ct-han
 .js-shard > .ph { display:grid; place-items:center; background:#282939; color:#ffefc9; font:700 13px Georgia,serif; }
 .js-fissures { fill:none; stroke:#fff9dc; stroke-width:1.2px; filter:drop-shadow(0 0 2px #ff9a20) drop-shadow(0 0 6px #ffc143); }
 .js-shard > svg { position:absolute; z-index:26; inset:0; width:100%; height:100%; fill:none; stroke:#ffe5ae; stroke-width:1.7px; }
+
+/* The live table already supplies keyword glyphs and tracks granted abilities.
+   Styling their accessible labels keeps the same signal on both Jumpstart tables. */
+[data-skill-icon=flying], #game.jump-table .ability[aria-label^="Flying"] { --skill:#76e6ff; }
+[data-skill-icon=deathtouch], #game.jump-table .ability[aria-label^="Deathtouch"] { --skill:#b2f765; }
+[data-skill-icon=reach], #game.jump-table .ability[aria-label^="Reach"] { --skill:#60efc6; }
+[data-skill-icon=vigilance], #game.jump-table .ability[aria-label^="Vigilance"] { --skill:#ffe29d; }
+[data-skill-icon=lifelink], #game.jump-table .ability[aria-label^="Lifelink"] { --skill:#ff99b1; }
+[data-skill-icon=trample], #game.jump-table .ability[aria-label^="Trample"] { --skill:#ffbc69; }
+[data-skill-icon=haste], #game.jump-table .ability[aria-label^="Haste"] { --skill:#ff9581; }
+[data-skill-icon=menace], #game.jump-table .ability[aria-label^="Menace"] { --skill:#d6a6ff; }
+[data-skill-icon=first-strike], #game.jump-table .ability[aria-label^="First strike"] { --skill:#ffee73; }
+[data-skill-icon=double-strike], #game.jump-table .ability[aria-label^="Double strike"] { --skill:#ffc080; }
+[data-skill-icon=flash], #game.jump-table .ability[aria-label^="Flash"] { --skill:#babfff; }
+#game.jump-table .card .cstat .cmark.ability:not(.word) {
+  color:var(--skill,#ffebb2); border:1px solid currentColor; border-radius:50%;
+  background:#0a1322f5; padding:2px; min-width:17px; min-height:17px;
+  width:calc(var(--cw,80px)*.225); height:calc(var(--cw,80px)*.225);
+  box-shadow:0 1px 3px #000c,0 0 6px color-mix(in srgb,currentColor 55%,transparent);
+}
+#game.jump-table .card .cstat:has(:nth-child(6)) .cmark.ability {
+  min-width:12px; min-height:12px; width:calc(var(--cw,80px)*.2); height:calc(var(--cw,80px)*.2);
+}
+.jump-window .js-ability[data-skill-icon] svg { color:var(--skill); }
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.anim-off,.anim-minimal) #game.jump-table .cstat .ability.awaken {
+    animation:ja-signal .95s ease-out;
+  }
+  html:not(.anim-off,.anim-minimal) #game.jump-table .card .cstat .ability.awaken svg,
+  html:not(.anim-off,.anim-minimal) #game.jump-table .card:is(:hover,:focus-within) .cstat .ability svg,
+  html:not(.anim-off,.anim-minimal) .jump-window button:is(:hover,:focus-visible) .js-ability svg {
+    animation:var(--cue,ja-pulse) .8s ease-in-out; animation-delay:inherit;
+  }
+  #game.jump-table .ability[aria-label^="Flying"] { --cue:ja-soar; }
+  #game.jump-table .ability[aria-label^="Deathtouch"] { --cue:ja-venom; }
+}
+@keyframes ja-soar { 25%,75% { transform:translateY(-18%) scale(1.22); filter:drop-shadow(0 1px 3px #76e6ff); } 50% { transform:none; } }
+@keyframes ja-signal { 35% { box-shadow:0 0 8px var(--skill),inset 0 0 9px color-mix(in srgb,var(--skill) 28%,transparent); } }
+@keyframes ja-pulse { 35% { transform:scale(1.18); filter:drop-shadow(0 0 4px currentColor); } }
+@keyframes ja-venom {
+  24% { transform:translateY(-1px) rotate(-8deg) scale(1.16); filter:drop-shadow(0 0 4px #b9ff56); }
+  48% { transform:rotate(6deg) scale(1.08); }
+  75% { transform:rotate(-3deg); }
+}

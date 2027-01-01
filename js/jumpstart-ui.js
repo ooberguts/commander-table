@@ -33,7 +33,7 @@
     };
     const cover = p => p.cover || lessons.find(l => l.pack === p.id)?.example ||
       p.cards.find(c => abilities(c[1]).length)?.[1] || p.cards.find(c => CTJumpIndex[c[1]]?.kind === 'creature')?.[1] || p.cards[0][1];
-    const chip = id => `<span class="js-ability">${icon(id)}${esc(skills.get(id).name)}</span>`;
+    const chip = id => `<span class="js-ability" data-skill-icon="${esc(id)}">${icon(id)}${esc(skills.get(id).name)}</span>`;
     const skillButtons = ids => ids.map(id => `<button type="button" data-study="${id}">${chip(id)}</button>`).join('');
     const progress = () => {
       const stored = store.get(PROGRESS, []);

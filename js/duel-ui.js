@@ -148,8 +148,16 @@
     const statsLine = d.kind === 'creature' ? ` · ${term('power')} ${esc(stats.p)} · ${term('toughness')} ${esc(stats.t)}` : '';
     const notes = card ? [card.tapped && 'Tapped', card.sick && !stats.abilities.includes('haste') && d.kind === 'creature' && 'Summoning sickness',
       card.frozen && 'Skips its next untap', card.damage && String(card.damage) + " damage", ...(card.auras || []).map(x => x.name)].filter(Boolean).join(' · ') : '';
+    const badges = d.kind==='creature' ? CTDuelTable.badges(stats.abilities,d.abilities) : '';
+    const grants = stats.abilities.filter(id=>!d.abilities.includes(id)).map(id=>{
+      const source = id==='flying' && card.auras?.some(a=>a.name==='One With the Wind') ? ' from One With the Wind' : ' until end of turn';
+      return 'Gains ' + id.replaceAll('-',' ') + source + '.';
+    });
     const rule = d.thriving && card ? 'Enters tapped. The game sets its colors automatically. Tap for one mana of ' + card.colors.map(k=>colors[k].toLowerCase()).join(' or ') + '.' : d.text || (d.kind === 'creature' ? 'This creature has no extra abilities.' : 'Play one land per turn.');
-    return `<div class="duel-facts"><b>${cost(d)} ${esc(name)}</b><div>${rich(d.type)}${statsLine}</div><p>${rich(rule)}</p>
+    return `<div class="duel-facts"><b>${cost(d)} ${esc(name)}</b><div>${rich(d.type)}${statsLine}</div>
+      ${badges ? `<div class="duel-key">${badges}</div>` : ''}
+      ${grants.length && rule.startsWith('No special abilities.') ? '' : `<p>${rich(rule)}</p>`}
+      ${grants.map(line=>`<p class="duel-status">${rich(line)}</p>`).join('')}
       ${notes ? `<div class="duel-status">${rich(notes)}</div>` : ''}</div>`;
   }
   function cardList(p) {
@@ -169,7 +177,7 @@
   function rules() {
     const m = modal('Jumpstart guide', `<div class="duel-help">${[
       ['Build your deck','Choose two packs. You go first. Both players start at 20 life with seven cards including lands and an early creature. The computer plays its own turns.'],
-      ['Main phase','Gold outlines show legal choices. Click or drag a land into play. Hover over a lit spell to see which lands will pay for it. Click to cast it. Choose a target if asked. Lands tap automatically to pay mana. Right-click a card or tap its info button for details.'],
+      ['Main phase','Gold outlines show legal choices. Click or drag a land into play. Hover over a lit spell to see which lands will pay for it. Click to cast it. Choose a target if asked. Lands tap automatically to pay mana. Tap an ability badge to learn its rule. Right-click a card or tap its info button for details.'],
       ['Attack','Choose attackers and confirm. The computer assigns blockers. Open the damage preview to see which creatures would die. Play a trick before damage to change the outcome. You have another main phase after combat.'],
       ['Defend','Click one of your untapped creatures to choose which attacker to block. Check flying, reach and menace. You may take damage instead. Confirm your blocks, then resolve damage.'],
       ['Practice rules','This teaching game automatically handles untap, draw, mana and combat damage. Both opening hands are prepared. Spells resolve immediately, with limited targets and set times to play tricks. There is no hand limit. You win by reducing the opponent to zero life or when they try to draw from an empty library.']
@@ -401,6 +409,7 @@
     if (['lands','library','graveyard','exile','deck'].includes(key)) showPile(key,+v);
   });
   function hover(e) {
+    if (e.target.closest('.duel-traits')) return hidePreview();
     const b=e.target.closest('[data-do=card],[data-do=info]');
     if (b && e.pointerType !== 'touch' && !b.contains(e.relatedTarget)) inspect(b);
   }
@@ -420,7 +429,7 @@
     if (!e.relatedTarget?.closest?.('#inspection,.js-definition')) hidePreview();
   });
   root.addEventListener('contextmenu',e=>{
-    const b=e.target.closest('[data-do=card]');
+    const b=e.target.closest('.duel-face')?.querySelector('[data-do=card]');
     if (b) {e.preventDefault();cardAction(b.dataset.value,true);}
   });
   // Dragging uses the same legal actions as clicking. A cancelled drop never
@@ -436,6 +445,9 @@
     hidePreview();
     const c=byId(b.dataset.value), opts=usable(c.id);
     dragging = {c,opts};
+    // The draggable button is transparent. Carry its visible face with the pointer.
+    const face=b.closest('.duel-face'), rect=face.getBoundingClientRect();
+    e.dataTransfer.setDragImage(face,e.clientX-rect.left,e.clientY-rect.top);
     e.dataTransfer.setData('text/plain',c.name);
     e.dataTransfer.effectAllowed='move';
     let zone;

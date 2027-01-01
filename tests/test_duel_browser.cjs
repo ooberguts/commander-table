@@ -141,6 +141,12 @@ const { chromium } = require('playwright');
     await p.keyboard.press('Escape');
     await click('[data-do=start]');
     assert.equal((await saved()).turn,1);
+    // Let the rematch finish loading its local artwork before navigating away.
+    await p.evaluate(() => Promise.all([...document.querySelectorAll('.duel-art')].map(el => {
+      const img = new Image();
+      img.src = getComputedStyle(el).backgroundImage.slice(5,-2);
+      return img.decode();
+    })));
     await p.goto(pathToFileURL(path.resolve(__dirname,'../duel.html')).href+'?help=free&packs=learn_venom,learn_wings');
     assert.equal(await p.locator('#coaching').inputValue(),'free');
     assert.match(await p.locator('#pair').innerText(),/Venom/);

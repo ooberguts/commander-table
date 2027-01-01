@@ -80,7 +80,20 @@
   add('Ward', 'When an opponent targets this permanent, ward triggers and counters their spell or ability unless they pay the listed cost.', 'Ward {2} asks the opponent to pay two extra mana.');
   add('Scry', 'Look at that many cards from the top of your library. Put any number on the bottom and the rest back on top in any order.', 'Scry 1 lets you keep your next draw or send it to the bottom.', ['scries']);
   add('Mill', 'Put that many cards from the top of a library into the graveyard.', 'Mill two means move two cards. You have not drawn them.', ['mills','milled']);
-  for (const l of root.CTJumpLessons.lessons) add(l.name, l.rule, l.why, l.id === 'flying' ? ['flyer', 'flyers'] : []);
+  // On a card, show a play example alongside the rule. Quiz feedback lives in the lessons.
+  const plays = {
+    flying: 'Your 2/2 flyer can get past a 6/6 without flying or reach. A 1/3 with reach can block it.',
+    deathtouch: 'Your 1/1 blocks a 5/5. They deal damage at the same time and both die.',
+    reach: 'Your 2/4 can block a 3/3 flyer. When your 2/4 attacks, creatures on the ground can still block it.',
+    trample: 'A 6/6 attacks and a 2/2 blocks. You can deal 2 damage to the blocker and 4 to the player.',
+    vigilance: 'Attack with your 3/3. It stays untapped, ready to block on the next turn.',
+    lifelink: 'Your 2/2 deals 2 damage to a blocker. You gain 2 life even if your 2/2 dies in combat.',
+    haste: 'Cast your 2/1 before combat and it can attack this turn.',
+    menace: 'Your opponent has one untapped 6/6. It can’t block your 2/2 with menace on its own.',
+    'first-strike': 'Your 2/2 blocks a regular 3/2. Your creature deals 2 damage first and the 3/2 dies before it can hit back.',
+    'double-strike': 'Your unblocked 2/2 deals 2 damage twice. The defending player loses 4 life.'
+  };
+  for (const l of root.CTJumpLessons.lessons) add(l.name, l.rule, plays[l.id] || l.why, l.id === 'flying' ? ['flyer', 'flyers'] : []);
 
   const re = new RegExp('\\b(?:' + [...words.keys()].sort((a,b) => b.length - a.length)
     .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b|\\{(?:[TQWUBRGCX]|\\d+)\\}', 'gi');

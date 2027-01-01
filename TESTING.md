@@ -6,11 +6,11 @@
 2. Tap Green and follow Landfall. Open **View 20 cards**, then play the default matchup. Drag a land into play. Undo it, replay it, reload and press **Resume**. Hover over a spell and check the highlighted lands. Open **i** on another land to see why it can’t be played.
 3. Try Sidebar, Grid and Stage. Hide and show your hand. Change the playmat and card back under **☰**. Switch to **Light hints** and **Free play**, then back to **Guided moves**. The board should stay put.
 4. Attack when a creature is ready. Open **Damage preview** before resolving damage. Compare the result with the game log. When defending, try dragging a blocker onto an attacker. Finish the duel and choose **Play again**.
-
 5. Watch a blocked attack in which both creatures die. Check that both faces crack and break apart. Undo during the effect. The board should restore immediately with no fragments left. A creature returned to hand or exiled stays intact.
 6. Open **☰**, enable **Sound effects** and compare **Quick** and **Off**. Switch to **Full**, enable reduced motion on the device and confirm that the moving effects stay off.
+7. Start a solo **Venom + Cloud Wings** duel in Sidebar at 1366 × 768. Find **Midnight Assassin** in the Venom list or on the board. Open **Flying → Reach** and back out twice. Open **Deathtouch** with the keyboard. Reading either rule should leave the card in place. Try Grid at 1920 × 1080. Compare the brief entry and hover effects with **Off**.
 
-Developers can run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided`. With Playwright available, `node tests/test_duel_browser.cjs` checks a complete offline game and rejects network requests. `node tests/test_jumpstart_effects_browser.cjs` covers both tables, motion settings and cleanup.
+Developers can run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided`. With Playwright available, `node tests/test_duel_browser.cjs` checks a complete offline game and rejects network requests. `node tests/test_jumpstart_abilities_browser.cjs` checks badge input, granted abilities and motion controls. `node tests/test_jumpstart_effects_browser.cjs` covers both tables, motion settings and cleanup.
 
 For the full tabletop, double-click **`index.html`**. Stay online for card data, art and multiplayer.
 

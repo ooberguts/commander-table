@@ -331,6 +331,20 @@
     current=scene;
     return scene;
   }
+  // One cue per event. Release the badge so a later hover can replay it.
+  function signal(badge,delay=0) {
+    if (delay) badge.style.animationDelay=delay+'ms';
+    badge.classList.add('awaken');
+    const done=e=>{
+      if (e.target!==badge) return;
+      badge.classList.remove('awaken');
+      badge.style.removeProperty('animation-delay');
+      badge.removeEventListener('animationend',done);
+      badge.removeEventListener('animationcancel',done);
+    };
+    badge.addEventListener('animationend',done);
+    badge.addEventListener('animationcancel',done);
+  }
   // The full table already animates draws. Add only public battlefield and
   // life cues. Check public graveyard IDs to distinguish deaths from other moves.
   function watchTable(game) {
@@ -382,6 +396,7 @@
           if (!old.life.has(el.dataset.pid) || $('.w-cardback',el)) continue;
           const p=point(el);
           if (p) get().bloom(p,el.classList.contains('land')?'G':'W',0,Math.min(82,p.w*.8));
+          for (const icon of el.querySelectorAll('.cstat .ability:not(.word)')) signal(icon,150);
         }
       }
       for (const [id,{el,tapped}] of cards) {
@@ -415,5 +430,5 @@
   window.addEventListener('resize',cancel);
   document.addEventListener('visibilitychange',cancel);
   document.addEventListener('keydown',e=>{ if (e.key==='Escape') cancel(); });
-  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter };
+  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter, signal };
 })();

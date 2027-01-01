@@ -104,9 +104,8 @@
     const el=p.el.cloneNode(true);
     el.className='duel-card c'+p.color+' jf-card'+(p.used?' used':'')+(p.zone==='hand'?' jf-hand':'');
     el.removeAttribute('data-id');
-    el.querySelectorAll('.duel-info,.duel-mark').forEach(child=>child.remove());
-    const face=$('.duel-face',el);
-    face.removeAttribute('data-do'); face.removeAttribute('data-value'); face.draggable=false;
+    el.querySelectorAll('.duel-info,.duel-mark,.duel-action').forEach(child=>child.remove());
+    el.querySelectorAll('.duel-skill').forEach(b=>b.classList.remove('awaken'));
     el.style.cssText+=`;--w:${p.width}px;left:${p.x-p.width/2}px;top:${p.y-p.width*.7}px;`;
     return el;
   }
@@ -280,6 +279,13 @@
     for (const [id,p] of after.cards) {
       const prev=prior(id);
       if (!before.ids.has(id) && p.zone==='hand') moveCard(scene,after.seats[0].library,p,last+drawIndex++*45,true);
+      if (p.zone==='unit') {
+        for (const badge of p.el.querySelectorAll('.duel-skill')) {
+          const gained = prev?.zone!=='unit' || !prev.el.querySelector(`[data-skill-icon="${badge.dataset.skillIcon}"]`);
+          if (gained) fx.signal(badge,scene.quick?200:380);
+          else if ((p.attacking && !prev.attacking) || (p.blocking && !prev.blocking)) fx.signal(badge);
+        }
+      }
       if (!prev || prev.zone!==p.zone) continue;
       // Vacated slots stay open until the hit, then the row closes smoothly.
       if (Math.abs(prev.x-p.x)>10 && !p.used && !prev.used) {
