@@ -213,5 +213,15 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
   root.CTGlossary = { terms, colors, term, rich };
-  if (typeof document !== 'undefined') install();
+  if (typeof document !== 'undefined') {
+    install();
+    // Restoring a Jumpstart seat loads the vocabulary without the deck picker.
+    // Share that lazy path, keeping effects off the Commander startup path.
+    const source=document.currentScript?.src;
+    if (source && document.getElementById('game') && !root.CTJumpFX) {
+      const effects=document.createElement('script');
+      effects.src=new URL('jumpstart-fx.js',source).href + new URL(source).search;
+      document.head.append(effects);
+    }
+  }
 })(typeof window === 'undefined' ? globalThis : window);

@@ -7,7 +7,10 @@
 3. Try Sidebar, Grid and Stage. Hide and show your hand. Change the playmat and card back under **☰**. Switch to **Light hints** and **Free play**, then back to **Guided moves**. The board should stay put.
 4. Attack when a creature is ready. Open **Damage preview** before resolving damage. Compare the result with the game log. When defending, try dragging a blocker onto an attacker. Finish the duel and choose **Play again**.
 
-Developers can run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided`. With Playwright available, `node tests/test_duel_browser.cjs` checks a complete offline game and rejects network requests.
+5. Watch a blocked attack in which both creatures die. Check that both faces crack and break apart. Undo during the effect. The board should restore immediately with no fragments left. A creature returned to hand or exiled stays intact.
+6. Open **☰**, enable **Sound effects** and compare **Quick** and **Off**. Switch to **Full**, enable reduced motion on the device and confirm that the moving effects stay off.
+
+Developers can run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided`. With Playwright available, `node tests/test_duel_browser.cjs` checks a complete offline game and rejects network requests. `node tests/test_jumpstart_effects_browser.cjs` covers both tables, motion settings and cleanup.
 
 For the full tabletop, double-click **`index.html`**. Stay online for card data, art and multiplayer.
 

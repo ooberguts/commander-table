@@ -1,0 +1,39 @@
+# How the Jumpstart table moves
+
+[Watch a duel in motion](screenshots/jumpstart-effects.webp) · [Try the table](GUIDE.md#play-against-the-computer)
+
+A beginner should be able to follow one play from payment to outcome. Try watching two lands light up, a creature enter, an attacker connect and both creatures break apart. The log and card explanations keep that information available after the motion ends.
+
+## What five digital card games teach us
+
+This comparison uses the studios’ design notes and product documentation. The games were selected for the different design problems they solve. The last column gives our design choices for Jumpstart.
+
+| Game | What stands out | How we used it |
+| --- | --- | --- |
+| Hearthstone | The artists use effects to convey game information and give different groups a recognizable visual identity. The sound team times cues to predictable interactions such as putting down a card. [Blizzard on visual effects](https://news.blizzard.com/en-us/article/22552047/developer-insights-the-art-behind-the-science) · [Blizzard on sound](https://news.blizzard.com/en-us/article/23964694/inside-battle-net-meet-the-sound-team-behind-hearthstones-harmonic-design) | Let the card lift, travel and settle. Give each color its own outline and put sounds on specific actions. Keep the shapes and audio original. |
+| Magic Arena | The battlefield team reviews its effects for anything that draws attention away from play. [Wizards’ battlefield design process](https://magic.wizards.com/en/news/mtg-arena/making-the-april-fools-battlefield-and-other-battlefields) | Keep the familiar playmats. Put the light at the source and destination. Leave the phase controls, card inspection and guide available. |
+| Legends of Runeterra | Riot added four animation speed options in response to player requests. [Riot’s patch 5.10 notes](https://playruneterra.com/en-sg/news/game-updates/patch-5-10-notes/) | Separate animation speed from coaching. A first-time player can keep the full explanation and shorten the effects, or turn motion off. |
+| Marvel Snap | Chains of card triggers can run long enough that the game skips ahead to the outcome. [Second Dinner’s January 2023 update](https://marvelsnap.com/patch-notes-january-10-2023/) | Group simultaneous damage by target. Let a new decision interrupt playback immediately. Limit how many detailed shatters run at once. |
+| Pokémon TCG Pocket | Its immersive cards draw attention into the illustration. [Pokémon TCG Pocket overview](https://tcgpocket.pokemon.com/en-gb/) | Let the player linger over a pack or inspect a face. A sheen follows the hover, then the card preview gives the artwork and rules more room. |
+
+## Reading a computer duel
+
+| Moment | What to watch for |
+| --- | --- |
+| Opening hand | The seven cards turn from their backs to their faces. Only the computer’s sleeves are visible. |
+| Paying for a spell | The lands selected by automatic payment turn sideways. Trails run from those sources toward the play. |
+| Entering play | White uses gold rays, blue uses curls, black uses violet thorns, red uses sparks and green uses leaves. The letters and rules text remain visible cues. |
+| Combat | The attacking card draws back, then lunges. A numbered burst marks damage. First strike and regular damage have separate beats. A life badge shows the net change to that player’s total. |
+| A creature dies | Bright cracks split its face into irregular pieces. Each piece keeps its portion of the art and type, turns in depth and falls away. A surviving creature waits before moving into the empty space. |
+| A creature changes zones | Exile moves the intact card to the exile pile. Returning a card to hand keeps it whole. Check the log for the precise cause of a move. |
+| End of game | A short result banner clears on its own. The outcome and rematch button stay on the table. |
+
+### Motion, sound and scope
+
+Open **☰ → Animation speed** during a computer duel. **Full** gives a draw about 445 ms and a play about 395 ms. **Quick** uses 56% of the playback time with fewer particles. **Off** skips the action effects. A device request for reduced motion takes precedence. **Sound effects** is a separate opt-in switch that uses locally synthesized effects for paper, impact and breaking. There is no music or external audio download.
+
+The manual Jumpstart table already animates drawing. It adds cues for visible arrivals, tapping and life changes, and checks the public graveyard before breaking a visible battlefield card. Because players move cards by hand, this table can identify a graveyard move but cannot distinguish destruction from sacrifice. Face-down cards stay private. Missing targets, cards outside the view and large groups may receive simpler effects or none. Commander gameplay, shared animation preferences and network messages are unchanged.
+
+### How to judge a playtest
+
+Ask a new player which lands paid, which creature blocked, and whether the card went to hand, exile or the graveyard. Then turn off effects and check that the guide and game log are enough to answer the same questions. A useful effect makes it easier to answer without delaying the next choice.

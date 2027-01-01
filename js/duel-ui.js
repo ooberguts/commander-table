@@ -6,6 +6,7 @@
   const { rich, term, terms } = CTGlossary;
   const $ = selector => document.querySelector(selector);
   const root = $('#duel');
+  const motion = CTDuelFX;
   const decks = CTTeachingPacks;
   const art = {
     watch: 'celestial-realm', duelists: 'knights-vigil', wings: 'tranquil-shores', tides: 'arcane-study',
@@ -84,6 +85,7 @@
     mulligan: 'This practice game prepares seven cards with three basic lands instead of a mulligan.'
   })) terms.get(key).example = example;
   function setup() {
+    motion.clear();
     document.querySelector('.duel-bar').hidden = false;
     $('#setup').hidden = true;
     root.className = 'duel-setup';
@@ -186,6 +188,7 @@
     history = []; folded = false;
     persist();
     render();
+    motion.opening();
   }
   function resume() {
     if (!past) return;
@@ -205,6 +208,7 @@
   let folded = false, dragging = null, frame = 0;
   const inGame = () => root.classList.contains('duel-board');
   function render() {
+    motion.clear();
     document.querySelector('.duel-bar').hidden = true;
     choices = CTDuel.actions(state);
     const suggested = tips === 'guided' ? CTDuel.suggest(state, choices) : null;
@@ -294,12 +298,16 @@
   }
   function act(action) {
     if (!action) return;
+    motion.clear();
+    motion.unlock();
+    const view=motion.snapshot(), events=[];
     const before = JSON.stringify(state);
-    if (!CTDuel.act(state,action)) return;
+    if (!CTDuel.act(state,action,Math.random,events)) return;
     history.push(before);
     if (history.length>25) history.shift();
     persist();
     render();
+    motion.resolve(view,events,action,state.winner);
   }
   function undo() {
     if (!history.length) return;
@@ -320,13 +328,16 @@
     actions(m.el, (_,i)=>{m.close();act(opts[+i]);});
   }
   function settings() {
+    motion.clear();
     const {look} = table;
     const m = modal('Table menu', `<div class="duel-tools"><button data-do="rules">How to play</button>
       <button data-do="terms">Glossary</button><button data-do="setup">Change decks</button></div>
       <p>Space advances the phase. Ctrl or ⌘ Z undoes the last move. Right-click a card for details.</p>
+      ${motion.menu()}
       <h3>Playmat</h3><div class="appearance-grid background-grid">${CTAppearance.renderBackgrounds(look.background)}</div>
       <h3>Card back</h3><div class="appearance-grid cardback-grid">${CTAppearance.renderCardBacks(look.cardBack)}</div>
       <p>This look is saved for Jumpstart duels only.</p>`);
+    motion.wire(m.el);
     actions(m.el, key=>{m.close(); ({setup,rules,terms:glossary})[key]();});
     m.el.addEventListener('click',e=>{
       const tile = e.target.closest('[data-appearance-id]');
@@ -421,6 +432,7 @@
   root.addEventListener('dragstart',e=>{
     const b=e.target.closest('[data-do=card][draggable=true]');
     if (!b) { e.preventDefault(); return; }
+    motion.clear();
     hidePreview();
     const c=byId(b.dataset.value), opts=usable(c.id);
     dragging = {c,opts};

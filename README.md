@@ -6,6 +6,14 @@ Play Jumpstart against the computer on your own device or learn Magic with a fri
 
 **[Play against the computer](docs/GUIDE.md#play-against-the-computer)** · [Player guide](docs/GUIDE.md#new-to-magic-learn-to-play) · [Deck balance](docs/JUMPSTART-BALANCE.md) · [Original Commander Table](https://github.com/ccall1212/commander-table)
 
+## Jumpstart in motion
+
+Follow a spell from the lands that paid for it to the battlefield. Watch two creatures trade damage and shatter. Open **☰** during a computer duel to choose **Full**, **Quick** or **Off** and enable optional sound effects.
+
+[![Seven seconds of the opening deal, mana trails, creature casts and two cards shattering after a block](docs/screenshots/jumpstart-effects.webp)](docs/screenshots/jumpstart-effects.webp)
+
+[How the effects work and what we learned from five digital card games](docs/JUMPSTART-EFFECTS.md)
+
 ## Play offline
 
 Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. This mode runs without an account, room, server, card lookup or installation.

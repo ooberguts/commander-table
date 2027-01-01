@@ -211,8 +211,11 @@
     c.dt = (c.dt || 0) + t;
     if (ability) c.gained = [...(c.gained || []), ability];
   }
-  function deal(s, source, target, amount) {
+  // Optional visual cues describe resolved public actions. Keep them out of
+  // snapshots, undo, forecasts and the random stream used to play a game.
+  function deal(s, source, target, amount, effects, step) {
     if (amount <= 0) return;
+    effects?.push({ type:'hit', id:source.id, target:typeof target === 'number' ? -1-target : target.id, amount, step });
     if (typeof target === 'number') {
       s.players[target].life -= amount;
       note(s, source.name + ' deals ' + amount + ' to ' + (target ? 'the computer.' : 'you.'));
@@ -230,7 +233,8 @@
 
   // A creature that changes zones loses all modifiers. Attached Auras go
   // to their own owners' graveyards. Keep s.blocked until combat is over.
-  function leave(s, c, zone) {
+  function leave(s, c, zone, effects) {
+    effects?.push({ type:'leave', id:c.id, owner:c.owner, zone });
     const p = s.players[c.owner];
     for (const aura of c.auras || []) s.players[aura.owner].graveyard.push(aura);
     p.creatures.splice(p.creatures.indexOf(c), 1);
@@ -244,30 +248,35 @@
     for (const b in s.blocks) if (s.blocks[b] === c.id) delete s.blocks[b];
     note(s, own(c.owner) + c.name + (zone === 'hand' ? ' returns to hand.' : zone === 'exile' ? ' is exiled.' : ' dies.'));
   }
-  function sweep(s) {
+  function sweep(s, effects) {
     for (const p of s.players) for (const c of p.creatures.slice()) {
-      if (c.lethal || (c.damage || 0) >= stats(s, c).t) leave(s, c, c.exileOnDeath ? 'exile' : 'graveyard');
+      if (c.lethal || (c.damage || 0) >= stats(s, c).t) leave(s, c, c.exileOnDeath ? 'exile' : 'graveyard', effects);
     }
     checkEnd(s);
   }
 
-  function cast(s, n, action) {
+  function cast(s, n, action, effects) {
     const p = s.players[n], other = s.players[1 - n];
     if (action.kind === 'activate') {
-      payment(p, 2, 'R').forEach(l => { l.tapped = true; });
+      const paid = payment(p, 2, 'R');
+      effects?.push({ type:'activate', id:action.id, owner:n, color:'R', paid:paid.map(l=>l.id) });
+      paid.forEach(l => { l.tapped = true; });
       boost(find(p.creatures, action.id), 1, 0);
       note(s, own(n) + 'Minotaur Sureshot gets +1 power this turn.');
       return;
     }
     const c = p.hand.splice(p.hand.findIndex(x => x.id === action.id), 1)[0], d = def(c);
     if (d.kind === 'land') {
+      effects?.push({ type:'land', id:c.id, owner:n, color:d.color, paid:[] });
       p.playedLand = true;
       c.tapped = d.thriving;
       p.lands.push(c);
       note(s, who(n) + (n ? ' plays ' : ' play ') + c.name + (c.tapped ? ' tapped.' : '.'));
       return;
     }
-    payment(p, d.cost, d.color).forEach(l => { l.tapped = true; });
+    const paid = payment(p, d.cost, d.color);
+    effects?.push({ type:d.kind, id:c.id, owner:n, color:d.color, target:action.target, paid:paid.map(l=>l.id) });
+    paid.forEach(l => { l.tapped = true; });
     const board = p.creatures.concat(other.creatures);
     const target = find(board.concat(other.lands, p.lands, p.graveyard, board.flatMap(x => x.auras)), action.target);
     const source = find(p.creatures, action.source);
@@ -282,7 +291,7 @@
     else p.graveyard.push(c);
 
     if (friendly[c.name]) boost(target, ...friendly[c.name]);
-    if (burn[c.name]) deal(s, c, target || 1 - n, burn[c.name]);
+    if (burn[c.name]) deal(s, c, target || 1 - n, burn[c.name], effects, 'spell');
     if (target && freeze.includes(c.name)) {
       target.tapped = true;
       target.frozen = true;
@@ -290,12 +299,12 @@
     }
     if (fights.includes(c.name)) {
       if (c.name === 'Clear Shot') boost(source, 1, 1);
-      deal(s, source, target, stats(s, source).p);
+      deal(s, source, target, stats(s, source).p, effects, 'spell');
       if (action.source2) {
         const second = find(p.creatures, action.source2);
-        deal(s, second, target, stats(s, second).p);
+        deal(s, second, target, stats(s, second).p, effects, 'spell');
       }
-      if (c.name === 'Prey Upon') deal(s, target, source, stats(s, target).p);
+      if (c.name === 'Prey Upon') deal(s, target, source, stats(s, target).p, effects, 'spell');
     }
     switch (c.name) {
       case 'Network Disruptor': target.tapped = true; break;
@@ -310,9 +319,9 @@
       case 'Disfigure': boost(target, -2, -2); break;
       case "Ob Nixilis's Cruelty": boost(target, -5, -5); target.exileOnDeath = true; break;
       case 'Rebuke': case "Eyeblight's Ending": case 'Reave Soul': target.lethal = true; break;
-      case 'Drag Under': leave(s, target, 'hand'); draw(s, n); break;
+      case 'Drag Under': leave(s, target, 'hand', effects); draw(s, n); break;
       case 'Unsummon': case 'Disperse':
-        if (def(target).kind === 'creature') leave(s, target, 'hand');
+        if (def(target).kind === 'creature') leave(s, target, 'hand', effects);
         else {
           const holder = board.find(x => x.auras.includes(target));
           holder.auras.splice(holder.auras.indexOf(target), 1);
@@ -320,7 +329,7 @@
         }
         break;
     }
-    sweep(s);
+    sweep(s, effects);
   }
 
   function declare(s) {
@@ -340,7 +349,7 @@
     }
   }
   const strikes = (st, early) => has(st, 'double-strike') || has(st, 'first-strike') === early;
-  function combat(s) {
+  function combat(s, effects) {
     // Mark all damage in a step before checking for deaths. A creature that
     // already blocked still stops the attacker if it leaves, except for trample.
     for (const early of [true, false]) {
@@ -351,13 +360,13 @@
           const guard = stats(s, b);
           const lethal = has(st, 'deathtouch') ? 1 : guard.t - (b.damage || 0);
           const amount = !trample && i === blockers.length - 1 ? left : Math.min(left, lethal);
-          deal(s, a, b, amount);
+          deal(s, a, b, amount, effects, early ? 'first' : 'normal');
           left -= amount;
-          if (strikes(guard, early)) deal(s, b, a, guard.p);
+          if (strikes(guard, early)) deal(s, b, a, guard.p, effects, early ? 'first' : 'normal');
         });
-        if (!s.blocked.includes(a.id) || trample) deal(s, a, 1 - s.active, left);
+        if (!s.blocked.includes(a.id) || trample) deal(s, a, 1 - s.active, left, effects, early ? 'first' : 'normal');
       }
-      sweep(s);
+      sweep(s, effects);
       if (s.winner !== null) return;
     }
     s.attackers = []; s.blocks = {}; s.blocked = [];
@@ -458,7 +467,7 @@
     return 4 + value(s, foe) + (inCombat(s, foe) ? 2 : 0) - (name === 'Disperse' || name === 'Unsummon' ? 2 : 0);
   }
 
-  function botPlays(s, rng) {
+  function botPlays(s, rng, effects) {
     // Every play spends lands or uses the one land drop. Resolve one at
     // a time so a draw or bounced creature can change the best next move.
     while (s.winner === null) {
@@ -470,7 +479,7 @@
         }
       }
       if (!best) break;
-      cast(s, 1, best);
+      cast(s, 1, best, effects);
     }
   }
 
@@ -519,7 +528,7 @@
     }
   }
 
-  function nextPhase(s, rng) {
+  function nextPhase(s, rng, effects) {
     if (s.phase === 'main1') { s.phase = 'attack'; return; }
     if (s.phase === 'attack') {
       if (!s.attackers.length) { s.phase = 'main2'; return; }
@@ -530,29 +539,29 @@
     }
     if (s.phase === 'block') { lockBlocks(s); return; }
     if (s.phase === 'tricks') {
-      botPlays(s, rng);
-      if (s.winner === null) combat(s);
+      botPlays(s, rng, effects);
+      if (s.winner === null) combat(s, effects);
       if (s.winner === null && s.active === 1) {
-        botPlays(s, rng);
+        botPlays(s, rng, effects);
         if (s.winner === null) pass(s);
       }
       return;
     }
     pass(s);
-    botPlays(s, rng);
+    botPlays(s, rng, effects);
     if (s.winner !== null) return;
     s.attackers = recommendedAttacks(s, 1);
     if (s.attackers.length) declare(s);
     else { note(s, 'Computer passes without attacking.'); pass(s); }
   }
 
-  function act(s, request, rng = Math.random) {
+  function act(s, request, rng = Math.random, effects) {
     const a = request && actions(s).find(candidate =>
       ['kind', 'id', 'target', 'source', 'source2'].every(k => candidate[k] === request[k]));
     if (!a) return false;
     switch (a.kind) {
-      case 'play': case 'activate': cast(s, 0, a); break;
-      case 'next': nextPhase(s, rng); break;
+      case 'play': case 'activate': cast(s, 0, a, effects); break;
+      case 'next': nextPhase(s, rng, effects); break;
       case 'attack':
         if (s.attackers.includes(a.id)) s.attackers = s.attackers.filter(id => id !== a.id);
         else s.attackers.push(a.id);

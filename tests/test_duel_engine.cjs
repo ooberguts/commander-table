@@ -52,6 +52,35 @@ function block(s, ...attackers) {
   s.active = 1; s.phase = 'block'; s.attackers = attackers.map(c => c.id);
 }
 
+// The optional cue stream mirrors public resolution. A forecast, rejected
+// request, or game with animations disabled gets exactly the same rules.
+for (const [name,zone] of [['Reave Soul','graveyard'],["Ob Nixilis's Cruelty",'exile'],['Unsummon','hand']]) {
+  const s=field(), target=creature(s,1,'Runeclaw Bear'), spell=put(s,0,'hand',name);
+  const action=valid(s,'play',spell.id,target.id);
+  const plain=JSON.parse(JSON.stringify(s)), effects=[];
+  assert.ok(D.act(plain,action,()=>.5));
+  assert.ok(D.act(s,action,()=>.5,effects));
+  assert.deepEqual(s,plain);
+  assert.equal(effects[0].type,'spell');
+  assert.equal(effects[0].paid.length,cards[name].cost);
+  assert.deepEqual(effects.at(-1),{type:'leave',id:target.id,owner:1,zone});
+  assert.equal(s.players[1][zone].at(-1).id,target.id);
+  const length=effects.length;
+  assert.equal(D.act(s,action,()=>.5,effects),false);
+  assert.equal(effects.length,length);
+}
+{
+  const s=field(), a=creature(s,1,'Fencing Ace'), b=creature(s,0,'Savannah Lions');
+  block(s,a);
+  use(s,'block',b.id,a.id);
+  advance(s);
+  const events=[];
+  assert.ok(D.act(s,valid(s,'next'),()=>.5,events));
+  assert.equal(events.filter(e=>e.type==='hit' && e.id===a.id && e.step==='first').length,1);
+  assert.equal(events.filter(e=>e.id===b.id && e.zone==='graveyard').length,1);
+  assert.equal(events.filter(e=>e.type==='hit' && e.id===b.id).length,0);
+}
+
 {
   const s = fresh(), [p] = s.players;
   const before = JSON.stringify(s);

@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Choose Sidebar, Grid or Stage in computer duels. Change the playmat and card backs without changing the full table.
 - Drag cards to play or block. Hover to see which lands would pay for a spell, then inspect the highlighted words.
 - Preview combat damage, projected life totals and creature losses before resolving combat.
+- Watch the deal, mana payment, attacks and damage in Jumpstart duels. Choose Full, Quick or Off in the table menu and opt into sound effects.
+- Cards that die break into pieces of their own faces. Return and exile keep the card intact. The full Jumpstart table checks public graveyard moves before showing a shatter.
 
 ### Changed
 - Adjusted teaching lists after simulated matchups showed an advantage for white and a disadvantage for blue. The [balance report](docs/JUMPSTART-BALANCE.md#offline-matchups) explains how to reproduce the comparison.

@@ -15,6 +15,14 @@ Open **`duel.html`** in the extracted folder and press **Play computer**. You ca
 5. When attacked, drag an untapped creature onto an attacker, or click the creature and pick its block. Review the preview, confirm blocks, then resolve damage. Click any phase in the turn strip for an explanation.
 6. Use **Undo** or **Ctrl/⌘ Z** to step back up to 25 decisions this session. Press **Space** with no control focused to advance. **☰ → Change decks** returns to setup. **Resume** reopens an unfinished duel when local storage is available. **Play again** keeps both decks and shuffles again.
 
+### Animation and sound
+
+The deck deals the opening hand. When you cast, trails show which lands paid for the spell. An attacker pulls back and lunges at its target. Damage appears in bursts, and the life badge shows the total change. When a creature dies, its face cracks into pieces. A creature that returns to hand or goes into exile stays intact.
+
+Open **☰ → Animation speed** for **Full**, **Quick** or **Off**. Turn on **Sound effects** there for paper, impact and shattering sounds. Sound starts off. These settings apply to computer duels. You can still play or undo while effects are running. A device request for reduced motion takes priority.
+
+On the full Jumpstart table, animation follows your existing display preferences. A visible card breaks when players move it from the battlefield to the graveyard. Players still resolve the rules themselves. [See examples and the design review](JUMPSTART-EFFECTS.md).
+
 ### Reading the practice table
 
 **Sidebar** gives you the larger playmat. **Grid** puts both players side by side at the same width. **Stage** puts the opponent above you. On a narrow screen the two boards stack and you can swipe along the rows. Change the playmat and card backs in **☰**. The computer duel saves its own display settings separately.
