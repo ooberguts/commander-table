@@ -46,9 +46,13 @@ Open **☰ → Animation speed** during a computer duel. **Full** gives a draw a
 
 [Watch Flying, Deathtouch and Trample](screenshots/jumpstart-combat-motion.webp) or [see the other eight abilities](screenshots/jumpstart-keyword-effects.webp). The engine reports each cast and each hit as it resolves. This preserves temporary abilities and separate damage steps even when creatures die or the turn ends. The visible life total changes at impact. Undo interrupts the animation immediately.
 
-On the manual table, **Jumpstart guide → Try combat** offers three choices for each of 11 abilities. The practice strip starts at 20 life each time. The table leaves real combat assignments to the players.
+[Watch a two-player combat](screenshots/jumpstart-multiplayer.webp). In a two-player Jumpstart game, the host checks the public attacker and blocker choices. Both players calculate the same damage steps and draw the same ordered cues at local screen positions. Captions identify each exchange and projected life change. Full combat playback allows more time per attack than a normal cast. The animation can end early on either device. Each player separately chooses whether to apply the result.
 
-The manual Jumpstart table already animates drawing. It adds cues for visible arrivals, tapping and life changes, and checks the public graveyard before breaking a visible battlefield card. Because players move cards by hand, this table can identify a graveyard move but cannot distinguish destruction from sacrifice. Face-down cards stay private. Missing targets, cards outside the view and large groups may receive simpler effects or none. Commander gameplay, shared animation preferences and network messages are unchanged.
+The same illustrated icons appear on the compact face, in the larger reader and during combat. Deterministic particles include feathers, venom bubbles, hearts, sparks and shards. One canvas draws the scene. The effects never consume the shuffler’s random numbers.
+
+On the full table, **Jumpstart guide → Try combat** offers three choices for each of 11 abilities. The practice strip starts at 20 life each time. The table leaves real combat assignments to the players.
+
+The manual Jumpstart table already animates drawing. It adds cues for visible arrivals, tapping and life changes, and checks the public graveyard before breaking a visible battlefield card. Because players move cards by hand, this table can identify a graveyard move but cannot distinguish destruction from sacrifice. Face-down cards stay private. Missing targets, cards outside the view and large groups may receive simpler effects or none. The new shared combat messages apply only to Jumpstart. Commander gameplay and shared animation preferences are unchanged.
 
 ### How to judge a playtest
 

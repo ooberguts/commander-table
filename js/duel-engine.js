@@ -220,7 +220,7 @@
     const player = typeof target === 'number';
     const combatant=attacker || blocker;
     effects?.push({ type:'hit', id:source.id, owner:source.owner, target:player ? -1-target : target.id, amount, step,
-      lifelink:has(def(source),'lifelink'),
+      lane:blocker ? target.id : source.id, lifelink:has(def(source),'lifelink'),
       blade:combatant && has(combatant,'double-strike') ? (step==='first'?'first':'second') :
         step==='first' ? 'single' : null,
       haste:!!attacker && has(attacker,'haste'),

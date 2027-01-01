@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.131.0] - 2026-12-30
 
 ### Added
+- [Full Jumpstart change list, screenshots and seven revised teaching lists](docs/JUMPSTART-0.131.md).
+- Choose attackers and blockers in two-player Jumpstart. Check the shared damage preview and watch numbered exchanges. Each player can apply their own result, undo it or play manually.
+- Open **i** to see an illustrated reader with a full type, labeled stats and an explanation per ability. Computer duels can opt into online Scryfall illustrations and still work with local scenery.
 - Play a complete Jumpstart game against a local computer from `duel.html`. The ten teaching packs, card explanations and table backgrounds work offline.
 - Follow guided moves, switch to light hints or free play, inspect legal actions and targets, undo a move and resume an unfinished game.
 - The full table carries two selected teaching packs and your help setting into offline setup.
@@ -23,10 +26,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Cards that die break into pieces of their own faces. Return and exile keep the card intact. The full Jumpstart table checks public graveyard moves before showing a shatter.
 
 ### Changed
-- Simplified Jumpstart computer cards with color frames, mana costs, type bars, short reminders, power and toughness boxes and a matching enlarged view.
+- Gave computer and multiplayer Jumpstart cards matching color frames, mana costs, type bars, short reminders, power and toughness boxes and a matching enlarged view.
 - Adjusted teaching lists after simulated matchups showed an advantage for white and a disadvantage for blue. The [balance report](docs/JUMPSTART-BALANCE.md#offline-matchups) explains how to reproduce the comparison.
 
 ### Fixed
+- Kept the Creature type and artwork visible when two abilities share a card. Moved duplicate information off the illustration.
 - Guided blocking now checks whether multiple attackers would deal lethal damage together.
 
 ## [0.130.0] - 2026-12-30

@@ -22,7 +22,7 @@
 
   function add(name, kind, color, cost, p, t, type, abilities, note, thriving = false) {
     const text = [...abilities.map(a => tips[a]), note].filter(Boolean).join(' ');
-    cards[name] = { name, kind, color, cost, p, t, type, abilities, text, thriving };
+    cards[name] = { name, kind, color, cost, p, t, type, abilities, text, note, thriving };
   }
 
   function lands(color, basic, dual) {
@@ -162,4 +162,5 @@
   spell('Band Together', 'G', 3, 'Instant', 'Up to two of your creatures each deal their power in damage to another creature.');
 
   root.CTDuelCards = cards;
+  root.CTDuelTips = tips;
 })(typeof window !== 'undefined' ? window : globalThis);

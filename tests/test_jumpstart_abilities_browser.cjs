@@ -48,7 +48,7 @@ const names=el=>el.getAnimations({subtree:true}).map(a=>a.animationName);
     await p.evaluate(()=>{for(let i=0;i<10;i++)document.querySelector('.duel-suggest').click();});
     const hand=p.locator('.home .duel-hand .duel-card.legal:has([aria-label^="Midnight Assassin"])');
     assert.equal(await hand.locator('.duel-title').textContent(),'Midnight Assassin');
-    assert.equal(await hand.locator('.duel-type').textContent(),'Creature');
+    assert.equal(await hand.locator('.duel-type span').textContent(),'Creature');
     assert.equal(await hand.locator('.duel-bottom b').innerText(),'1/2');
     assert.deepEqual(await hand.locator('.duel-cost .pip').allTextContents(),['2','B']);
     await hand.locator('.duel-art').hover({force:true});
@@ -79,8 +79,12 @@ const names=el=>el.getAnimations({subtree:true}).map(a=>a.animationName);
 
     for(const [width,height] of [[1920,1080],[390,844]]) {
       await p.setViewportSize({width,height});
+      assert.ok(await card.locator('.duel-type').isVisible());
+      assert.equal(await card.locator('.duel-type small').textContent(),'Vampire Assassin');
+      assert.ok(await card.locator('.duel-art').evaluate(el=>el.clientHeight>=el.closest('.duel-face').clientHeight*.50));
       assert.ok(await card.locator('.duel-skill').evaluateAll(els=>els.length===2 && els.every(b=>
-        b.innerText.trim() && b.clientWidth>=b.scrollWidth-1 && b.clientHeight>=b.scrollHeight-1)));
+        b.getAttribute('aria-label').startsWith('Explain ') && b.querySelector('svg').getBoundingClientRect().width>8 &&
+        b.clientWidth>=b.scrollWidth-1 && b.clientHeight>=b.scrollHeight-1)));
     }
     await flying.tap();
     await p.locator('.js-definition[aria-label=Flying] [data-close]').tap();

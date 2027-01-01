@@ -186,22 +186,6 @@
   function hideInFlight(scene,el,start) {
     scene.animate(el,[{opacity:0},{opacity:0}],start,fx.flightTime+fx.returnTime);
   }
-  function lunge(scene,p,q,delay,blade) {
-    if (!p || !q) return;
-    const dx=q.x-p.x,dy=q.y-p.y,d=Math.max(1,Math.hypot(dx,dy));
-    const bank=blade==='second'?1:blade?-1:0;
-    const shift=k=>`translate(${dx/d*k}px,${dy/d*k+bank*25}px) rotate(${bank*12}deg)`;
-    const el=ghost(scene,p);
-    scene.animate(el,[
-      { transform:'translate(0,0) scale(1)',opacity:0 },
-      { transform:shift(-13)+' scale(1.08)',opacity:1,offset:.23,easing:'cubic-bezier(.66,0,.85,.45)' },
-      { transform:shift(Math.max(d*.58,d-Math.max(42,q.w*.74)))+' scale(1.1)',opacity:1,offset:.58,easing:'ease-out' },
-      { transform:shift(0)+' scale(1)',opacity:0 }
-    ],delay,420,'linear');
-    scene.animate(el,[{visibility:'visible'},{visibility:'visible'}],delay,420);
-    el.style.visibility='hidden';
-    scene.arc(p,q,blade==='second'?'U':'gold',delay+80,166,bank || .28);
-  }
   function victory(scene,winner,delay) {
     const box=scene.mount(document.createElement('div'));
     box.className='jf-result';
@@ -238,7 +222,7 @@
     else if (events.length || action.kind!=='next') cue('tap');
     else cue('paper');
     if (!before) return;
-    const scene=fx.begin(), after=snapshot();
+    const scene=fx.begin(null,hits.some(h=>h.step!=='spell')), after=snapshot();
     if (!scene || !after) return;
     const prior=id=>before.cards.get(id), now=id=>after.cards.get(id);
     const spot=id=>id<0?after.seats[-id-1]?.life:now(id) || prior(id);
@@ -250,34 +234,35 @@
       totals[i].set(at,(totals[i].get(at)||0)+amount);
     };
     const airborne=new Set(hits.filter(h=>h.flying).map(h=>h.id+':'+h.step));
-    const first=hits.filter(h=>h.step==='first');
-    const contact=step=>hits.some(h=>h.step===step && h.flying)?fx.flightTime:244;
-    const firstDuration=first.length ? contact('first')+Math.max(
-      first.some(h=>h.trample)?fx.spillTime:0,first.some(h=>h.flying)?fx.returnTime:395) : 0;
+    // A group is one attacker and its blockers. Resolve the rules together,
+    // then show a group at a time within each damage step.
+    const timing=fx.order(hits.filter(h=>h.step!=='spell'),h=>h.step+':'+h.lane);
     const sounds=new Set();
     for (const event of events) {
       const {id,target,color,owner,type}=event;
       if (type==='leave') {
         const p=prior(id), q=now(id);
-        const at=(hitTimes.get(id) ?? last)+50;
+        const at=(hitTimes.get(id) ?? last)+165;
         if (event.zone==='hand' && q) moveCard(scene,p,q,at);
         else depart(scene,p,event,after.seats[owner],at,event.zone==='graveyard'?broken++:0,flights.get(id));
         continue;
       }
       if (type==='hit') {
         const combat=event.step!=='spell', strike=id+':'+event.step;
-        const start=clashAt+(event.step==='normal'?firstDuration:0);
-        const contactAt=combat ? start+contact(event.step) : last;
+        const slot=timing.get(event);
+        const start=clashAt+(slot?.start||0);
+        const contactAt=combat ? clashAt+slot.hit : last;
         const source=prior(id) || now(id), victim=prior(target) || spot(target);
         let at=contactAt;
         if (combat && source?.attacking && victim && !launched.has(strike)) {
           launched.add(strike);
+          scene.pulse(source,'gold',Math.max(0,start-160));
           if (event.flying) {
             fx.soar(scene,ghost(scene,source),source,victim,start);
             if (!flights.has(id)) flights.set(id,[]);
             flights.get(id).push(start);
             hideInFlight(scene,now(id)?.el,start);
-          } else if (!event.trample) lunge(scene,source,victim,contactAt-244,event.blade);
+          } else if (!event.trample) fx.lunge(scene,ghost(scene,source),source,victim,contactAt-244,event.blade);
           if (event.haste) fx.fire(scene,source,victim,start,contactAt-start);
           if (event.vigilance) fx.guard(scene,'vigilance',source,contactAt+100);
           if (event.menace) fx.guard(scene,'menace',source,start);
@@ -339,8 +324,8 @@
     }
     for (const at of sounds) cue('hit',at*scene.rate);
     for (const {owner,source,at,amount} of flows.values()) {
-      const end=at+fx.flowTime;
-      fx.lifeFlow(scene,source || before.seats[owner].units,after.seats[owner].life,amount,at);
+      const end=at+145+fx.flowTime;
+      fx.lifeFlow(scene,source || before.seats[owner].units,after.seats[owner].life,amount,at+145);
       changeLife(owner,end,amount);
       last=Math.max(last,end);
     }

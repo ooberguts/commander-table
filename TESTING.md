@@ -1,5 +1,7 @@
 # Commander Table 0.131.0 · Jumpstart fork
 
+[Full 0.131.0 list](docs/JUMPSTART-0.131.md) · [Shared combat](#two-players-in-sidebar-and-grid-at-1366--768-and-1920--1080)
+
 ## Computer duel
 
 1. Extract the ZIP and double-click **`index.html`**. Open **Play Jumpstart → Choose a first matchup → Both players**. Choose **Guided lesson** and **Play computer**. Confirm the two packs and help level carried over. To start entirely offline, open **`duel.html`** directly.
@@ -13,6 +15,7 @@
 9. On the manual Jumpstart table, open **Jumpstart guide → Try combat**. Pick Flying, Deathtouch and Trample in turn. Compare all three block choices. The 2/2 and 4/5 should let 4 and 1 Trample damage through respectively. **No block** should deal 6 directly. Close the guide and check that the actual table is untouched.
 10. In **Try combat → Double strike**, block with the 1/1. Only the first slash lands. Try the 2/2, then **No block**. Two slashes land in both cases. With no block, you end at 18. In **Lifelink**, block with the 3/3. You stay at 20 and the opponent goes to 22. Check all 11 choices with motion on and compare with reduced motion.
 11. In a computer duel, hover over a creature and compare its name, cost, ability badges and power/toughness with the enlarged card. Open a spell’s **i** button and check its short reminder against the full rules. Try Haste on the turn a creature arrives. The fiery trail should follow the attack.
+12. Check **Use Scryfall art (online)**. Start or resume a duel and inspect **Midnight Assassin**. Its name, illustration, Creature type, both icons and 1/2 should fit. Press **i** and read the two abilities. In **☰**, turn online art off. The illustrations should return to local scenery and the game state should be unchanged.
 
 Developers can run `node tests/test_duel_engine.cjs --all-pairs` with and without `--guided`. With Playwright available, `node tests/test_duel_browser.cjs` checks a complete offline game and rejects network requests. `node tests/test_jumpstart_abilities_browser.cjs` checks badge input, granted abilities and motion controls. `node tests/test_jumpstart_combat_browser.cjs` exercises all 11 effects, interruption and alternate layouts. `node tests/test_jumpstart_guide_browser.cjs` checks 33 practice decisions. `node tests/test_jumpstart_effects_browser.cjs` covers both tables, motion settings and cleanup.
 
@@ -30,7 +33,13 @@ For the full tabletop, double-click **`index.html`**. Stay online for card data,
 
 1. Open separate browsers. Each player chooses **Play Jumpstart → Choose a first matchup → Both players**. One clicks **Host a game**. The other enters the five-character room code and clicks **Join**.
 2. Pick different player colors, keep both hands and start. Check for 20 life each. In **Light hints** the reminder should only appear for the active player. Switch one table to Grid and pass the turn.
-3. Try the other two recommended decks and switch sides for a second game. Report the deck names, who went first, any mulligans and which cards mattered.
+3. Use the same build in both browsers. Try code `learn_duelists+learn_venom` against `learn_stampede+learn_wings`. Choose **i** on a public creature on each screen. Read its keywords and check the stats against the card. Close it with Escape.
+4. On the active turn use **Choose attackers**. Pick ready creatures and choose **Attack with…**. On the other screen pick an attacker and its blockers. Try a ground blocker on a flyer, then use Reach or leave it unblocked. Press **Confirm blocks** or **No blocks**.
+5. Check the projected life totals in both browsers. Try **Change blocks** and confirm again. Choose **Show combat** on the attacking side. Look for the same numbered steps on both screens. With an unblocked Fencing Ace, check for two hits of 1 each.
+6. Each player selects **Apply mine**. Check life, taps, Vigilance and deaths. Try Undo on one screen. In the next fight, try **Skip animation** on only one screen and **Handle manually**. Repeat in Stage.
+7. Try the other two recommended decks and switch sides for a second game. Report the deck names, who went first, any mulligans and which cards mattered.
+
+Developer checks include `node tests/test_jumpstart_reading_browser.cjs` for both face layouts and image fallbacks. Run `CT_JUMP_RELAY=1 node tests/test_jumpstart_multiplayer_browser.cjs` to create a temporary two-guest game on the real relay.
 
 ## Earlier checks for 0.129.0
 

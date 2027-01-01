@@ -6,6 +6,24 @@ Play Jumpstart against the computer on your own device or learn Magic with a fri
 
 **[Play against the computer](docs/GUIDE.md#play-against-the-computer)** · [Player guide](docs/GUIDE.md#new-to-magic-learn-to-play) · [Deck balance](docs/JUMPSTART-BALANCE.md) · [Original Commander Table](https://github.com/ccall1212/commander-table)
 
+**[Full 0.131.0 change list and teaching pack swaps](docs/JUMPSTART-0.131.md)**
+
+## Play Jumpstart together
+
+Both players open **index.html → Play Jumpstart** from this version. Host a game or join with a room code. On your turn, use **Choose attackers**. Your friend chooses blockers. Check the projected outcome and press **Show combat**. Each player chooses **Apply mine** or handles the result by hand. [Read the two-player guide](docs/GUIDE.md#play-together).
+
+[![Two-player combat from a live Jumpstart room, with numbered captions and separate strikes](docs/screenshots/jumpstart-multiplayer.webp)](docs/screenshots/jumpstart-multiplayer.webp)
+
+| Choose blockers | Review the result |
+| --- | --- |
+| [![Defender choosing blockers in Grid](docs/screenshots/jumpstart-blocks.jpg)](docs/screenshots/jumpstart-blocks.jpg) | [![Projected life totals and creature losses in Sidebar](docs/screenshots/jumpstart-review.jpg)](docs/screenshots/jumpstart-review.jpg) |
+
+## Read a card
+
+Choose **i** to open a larger illustration with the full type, labeled stats and one explanation per ability. You can inspect an opponent’s visible card too. [See the phone-sized view](docs/screenshots/jumpstart-mobile-reader.jpg).
+
+[![Multiplayer Midnight Assassin card reader with type, stats, Deathtouch and Flying](docs/screenshots/jumpstart-reader.jpg)](docs/screenshots/jumpstart-reader.jpg)
+
 ## Jumpstart in motion
 
 Follow the flame behind **Goblin Chariot**, then watch **Mesa Unicorn** send 2 life back even as it dies. **Youthful Knight** strikes first. **Fencing Ace** hits twice, taking the opponent from 20 to 19 to 18. The last four plays show **Vigilance**, **Menace**, **Reach** and **Flash**.
@@ -16,7 +34,7 @@ Watch **Wind Drake** fly past a ground creature, **Midnight Assassin** meet a bl
 
 [![Three combat examples from the Jumpstart computer duel](docs/screenshots/jumpstart-combat-motion.webp)](docs/screenshots/jumpstart-combat-motion.webp)
 
-The computer duel plays the effects as spells and damage resolve. On the manual table, open **Jumpstart guide → Try combat** for **11 abilities** with three choices each. Block Fencing Ace with a 1/1, then try **No block**. Which choice stops the second hit?
+The computer duel plays the effects as spells and damage resolve. On the full table, open **Jumpstart guide → Try combat** for **11 abilities** with three choices each. Block Fencing Ace with a 1/1, then try **No block**. Which choice stops the second hit?
 
 Follow a spell from the lands that paid for it to the battlefield. Watch two creatures trade damage and shatter. Open **☰** during a computer duel to choose **Full**, **Quick** or **Off** and enable optional sound effects.
 
@@ -26,7 +44,7 @@ Follow a spell from the lands that paid for it to the battlefield. Watch two cre
 
 ## Read a creature at a glance
 
-The computer duel gives each card a color frame, name, mana cost and art. Look below the art for the card type and short reminders. A creature’s power and toughness are in the bottom right. Hover to enlarge the card or tap **i** to read its rules.
+Both tables give each card a color frame, name, mana cost and art. The illustrations in these computer duel screenshots use **Use Scryfall art (online)**. Leave it unchecked to play with the bundled scenery. Look below the art for the card type and short reminders. A creature’s power and toughness are in the bottom right. Hover to enlarge the card or tap **i** to read its rules.
 
 [![Midnight Assassin in the new frame with the full card preview, two badges and a summoning sickness reminder](docs/screenshots/jumpstart-card.jpg)](docs/screenshots/jumpstart-card.jpg)
 
@@ -38,7 +56,7 @@ Midnight Assassin has **Flying** and **Deathtouch**. The blue wings flap and the
 
 ## Play offline
 
-Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. This mode runs without an account, room, server, card lookup or installation.
+Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. With online art off, this mode runs without an account, room, server, card lookup or installation.
 
 **Guided moves** highlights a choice and lets you take it with one click. **Light hints** gives reminders. **Free play** keeps the legal choices and glossary available. You can switch during a game. Undo a move or resume an unfinished game in the same browser.
 

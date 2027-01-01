@@ -162,8 +162,9 @@ function fitTypeRows() {
     }
   });
 }
-function marksHTML(c) {
-  const list = markEntries(c);
+function marksHTML(c, faceIcons) {
+  const entries = markEntries(c);
+  const list = faceIcons ? entries.filter(e => !Object.hasOwn(faceIcons, e.id.replaceAll(' ', '-'))) : entries;
   if (!list.length) return '';
   const icons = list.filter(id => !isWordMark(id)), types = list.filter(isTypeTag), words = list.filter(e => isWordMark(e) && !isTypeTag(e));
   return (icons.length ? '<div class="cstat">' + icons.map(markHTML).join('') + '</div>' : '') +
@@ -624,6 +625,7 @@ function publicView() {
     const p = pubCard(c);
     if (p.id && m.defs[p.id]) {
       defs[p.id] = Deck.slimDef(m.defs[p.id]);
+      if (S.jumpstart && list===z.battlefield && /(?:^|[,\n])\s*flash\b(?=\s*(?:[,(.\n]|$))/i.test(m.defs[p.id].oracle || '')) defs[p.id].jumpFlash=true;
       if (typeof CTOrient !== 'undefined') defs[p.id].hz = CTOrient.frontIsSideways(m.defs[p.id]) ? 1 : 0; // printed sideways? (other players cannot see the rules text that tells an Aftermath card apart)
       const trg = typeof CTReminders === 'undefined' ? [] : CTReminders.triggerLines(m.defs[p.id].oracle, false).slice(0, 4); // only the triggers that can affect other players (for their reminders list)
       if (trg.length) defs[p.id].trg = trg;
@@ -642,6 +644,7 @@ function publicView() {
     return p;
   });
   return {
+    ...(S.jumpstart ? { jumpstart:1 } : {}),
     pid: m.pid, bw: BW, name: m.name, openingDeal: m.openingDeal, appearance: CTAppearance.normalizePrefs(m.appearance), life: m.life, poison: m.poison, ctr: m.ctr, cmdDmg: m.cmdDmg, cmdrs: m.cmdrs,
     casts: m.casts, hand: z.hand.length, lib: z.library.length, kept: m.kept, mullCount: m.mull, layout: m.layout, bh: myBH(),
     zones: { battlefield: take(z.battlefield), graveyard: take(z.graveyard), exile: take(z.exile), command: take(z.command) },
@@ -731,6 +734,10 @@ function hostRecv(msg, from) {
   if ((S.table.kicked || []).includes(from)) { directPlayer(from, { t: 'moderation-exit', reason: 'Your seat was removed by a moderator.' }); setTimeout(() => Net.drop(from), 400); return; }
   if (from !== S.pid && !isAdmitted(from)) return; // a connection that was not let in sends nothing the table acts on
   if (handleHostBoardTransfer(msg, from)) return;
+  if (msg.t==='jumpCombat') {
+    if (S.jumpstart) jumpBattle?.host(msg,from);
+    return;
+  }
   switch (msg.t) {
     case 'pub': {
       const p = cleanPub(msg.p, from); if (!p) return;
@@ -1191,6 +1198,7 @@ function cleanPub(p, from) {
     if (Array.isArray(p.layout)) p.layout = p.layout.map(r => (isObj(r) ? Object.assign({}, r, { x: num(r.x) * k, w: num(r.w) * k }) : r));
   }
   return {
+    ...(S.jumpstart && p.jumpstart===1 ? { jumpstart:1 } : {}),
     pid: from, name: String(p.name || 'Player').slice(0, 24), appearance: CTAppearance.normalizePrefs(p.appearance), life: num(p.life, 40), poison: num(p.poison),
     ctr: numMap(p.ctr), cmdDmg: numMap(p.cmdDmg), casts: numMap(p.casts),
     cmdrs: Array.isArray(p.cmdrs) ? p.cmdrs.slice(0, 3).filter(isObj).map(c => ({ iid: String(c.iid).slice(0, 40), name: String(c.name || '').slice(0, 80) })) : [],
@@ -1470,6 +1478,10 @@ function mergeVersusIntoRoll(old, overlay, start) {
 
 function onBroadcast(msg) {
   if (handleClientModeration(msg)) return;
+  if (msg.t==='jumpCombat') {
+    if (S.jumpstart) jumpBattle?.receive(msg);
+    return;
+  }
   switch (msg.t) {
     case 'response': showResponseNotice(msg); return; // transient; no save, log or Undo entry
     case 'react': showReaction(msg); return; // transient; no save, log or Undo entry
@@ -5296,6 +5308,7 @@ function renderBody() {
   pruneSelection();
   const idx = buildIndex();
   renderTop(); renderOpps(idx); renderMine(idx); renderLog();
+  jumpBattle?.render();
   const strip = $('#myRow').offsetHeight;
   if (strip) $('#table').style.setProperty('--stripH', strip + 'px');
   fitBoards();
@@ -5336,6 +5349,11 @@ function cardHTML(c, def, o) {
     inner = IMG_OK(u)
       ? `<img src="${esc(u)}"${rot} alt="${esc(def.name)}" decoding="sync" draggable="false">`
       : `<div class="ph">${esc(def ? (c.fl && def.backName ? def.backName : dname(def)) : '?')}${def && def.pt ? `<br>${esc(def.pt)}` : ''}</div>`;
+  }
+  let faceIcons;
+  if (S.jumpstart && jumpMultiplayer() && !c.fd && def && window.CTJumpFaces) {
+    const face=CTJumpFaces.face(c,def,o,o.zone==='battlefield' ? markEntries(withGrants(ctrl,c)) : null);
+    if (face) { inner=face; faceIcons=CTJumpArt.icons; }
   }
   let badges = '', ctrs = '';
   for (const [k, v] of Object.entries(c.c || {})) {
@@ -5384,7 +5402,7 @@ function cardHTML(c, def, o) {
   const extra = (c.cp ? '<span class="tk cp" title="A copy — it disappears when it leaves the battlefield">TOKEN COPY</span>' : c.tok && c.id !== 'ct-daynight' ? '<span class="tk">TOKEN</span>' : '') + // the Day / Night marker is a reminder card, not a token, so it carries no label
 
     (c.own && c.own !== o.pid ? `<span class="own" style="--oc:${colorOf(c.own)}" title="Owned by ${esc(pname(c.own))}">${esc(pname(c.own))}</span>` : '');
-  const marks = o.zone === 'battlefield' ? marksHTML(c.fd ? c : withGrants(ctrl, c)) : '';
+  const marks = o.zone === 'battlefield' ? marksHTML(c.fd ? c : withGrants(ctrl, c), faceIcons) : '';
   if (marks && Number.isFinite(+c.x) && +c.x > BW - CW - 40) cls.push('marks-left'); // near the right edge: hang them on the left instead
   return `<div class="${cls.join(' ')}" data-iid="${esc(c.iid)}" data-pid="${esc(ctrl)}" data-zone="${o.zone}"${o.style ? ` style="${o.style}"` : ''}>${inner}${extra}${marks}${track}${pips}${ctrs ? `<div class="ctrs">${ctrs}</div>` : ''}<div class="badges">${badges}</div></div>`;
 }
@@ -5789,6 +5807,7 @@ function renderTop() {
   $('#jumpGuide').classList.toggle('hidden', !S.jumpstart);
   $('#game').classList.toggle('jump-table', !!S.jumpstart);
   $('#game').classList.toggle('jump-practice', !!S.standIn);
+  if (S.jumpstart && jumpMultiplayer()) loadJumpBattle();
   renderJumpHint();
   $('#roomBtn').classList.toggle('hidden', !!S.jumpstart && S.role === 'solo');
   $('#roomBtn').textContent = S.role === 'solo' ? 'SOLO' : (S.room || '');
@@ -8739,6 +8758,39 @@ function loadScriptOnce(file, ready) {
   }
   return loadedScripts[file];
 }
+// Load the multiplayer presentation only after entering a Jumpstart seat.
+// The bridge gives it the same displayed P/T, status and personal Undo path.
+const jumpMultiplayer=()=>S.role==='host' || S.role==='client';
+let jumpBattle, jumpLoading;
+function loadJumpBattle() {
+  if (jumpBattle || jumpLoading) return;
+  jumpLoading=true;
+  for (const name of ['jumpstart-faces','jumpstart-combat']) {
+    const link=document.createElement('link');
+    link.rel='stylesheet'; link.href='css/'+name+'.css?v='+APP_VERSION;
+    document.head.append(link);
+  }
+  Promise.all([
+    loadScriptOnce('jumpstart-art.js',()=>!!window.CTJumpArt)
+      .then(()=>loadScriptOnce('jumpstart-faces.js',()=>!!window.CTJumpFaces)),
+    loadScriptOnce('duel-cards.js',()=>!!window.CTDuelCards),
+    loadScriptOnce('jumpstart-battle.js',()=>!!window.CTJumpBattle),
+    loadScriptOnce('jumpstart-combat.js',()=>!!window.CTJumpCombat)
+  ]).then(()=>{
+    const bridge={S,esc,toHost,broadcast,uid,act,moveCard,orphanToast,
+      marks:(pid,c)=>markEntries(withGrants(pid,c)),
+      stats(pid,c,d) {
+        const keys=bridge.marks(pid,c).map(m=>m.id.replaceAll(' ','-'));
+        const pt=effPT(c,d,ptGrantFor(pid,c),cdaFor(pid,c,d)).text;
+        const type=typeFxFor(pid,c)?.line || (c.fl && d.backType) || d.type;
+        return {keys,pt,type};
+      }
+    };
+    CTJumpFaces.install(bridge);
+    jumpBattle=CTJumpCombat.create(bridge);
+    render();
+  }).catch(()=>UI.toast('Shared Jumpstart combat could not load. You can still play by hand.'));
+}
 const loadJumpstartPacks = () => loadScriptOnce('jumpstart.js', () => !!window.CTJumpstart).then(() => window.CTJumpstart);
 const loadLearnWords = () => loadScriptOnce('jumpstart-lessons.js', () => !!window.CTJumpLessons)
   .then(() => loadScriptOnce('jumpstart-glossary.js', () => !!window.CTGlossary));
@@ -8769,13 +8821,16 @@ async function withLearnUI(fn) {
   try {
     if (!learnUI) {
       await Promise.all([loadStarterDecks(), loadJumpstartPacks(), loadTutorial(),
+        loadScriptOnce('jumpstart-art.js',()=>!!window.CTJumpArt),
         loadScriptOnce('teaching-packs.js', () => !!window.CTTeachingPacks),
         loadLearnWords(),
         loadScriptOnce('jumpstart-index.js', () => !!window.CTJumpIndex),
         loadScriptOnce('jumpstart-ui.js', () => !!window.CTJumpUI)]);
       learnUI = CTJumpUI.create({ esc, store: LS, colors: COLOR_NAMES, artById, cardImgById,
         gems: colors => deckPipsHTML({ commanderNames: ['Pack'], ci: colors.split('') }),
-        icon: id => markSvg(CARD_MARK_BY_ID[id.replaceAll('-', ' ')]),
+        icon: id => Object.hasOwn(CTJumpArt.icons,id) ?
+          `<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">${CTJumpArt.icons[id]}</svg>` :
+          markSvg(CARD_MARK_BY_ID[id.replaceAll('-', ' ')]),
         startLearning, begin, ensurePackDeck, roomCodeFrom, setJumpHelp,
         restartLesson: () => { if (S.role === 'solo' && S.standIn) toHost({ t: 'op', op: { k: 'newgame', guided: true } }); } });
     }

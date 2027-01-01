@@ -8,19 +8,7 @@
   const name = s => s.replaceAll('-', ' ').replace(/^./, c => c.toUpperCase());
   // The icons and text describe the live creature, including granted abilities.
   // Keep each definition separate from the button that plays the card.
-  const art = {
-    flying: '<path class="wing-l" d="M11 19C4 18 7 14 4 14L2 11l4 1C2 10 1 7 1 4l7 3q3 1 3 5Z"/><path class="wing-r" d="M13 19c7-1 4-5 7-5l2-3-4 1c4-2 5-5 5-8l-7 3q-3 1-3 5Z"/>',
-    deathtouch: '<path fill-rule="evenodd" d="M4 14A9 9 0 1 1 20 14l-4 2v5h-2v-3h-1v3h-2v-3h-1v3H8v-5Zm2-6q-2 6 4 5v-2Zm12 0q2 6-4 5v-2Zm-6 5-2 3h4Z"/>',
-    vigilance: '<path fill-rule="evenodd" d="M1 12Q12-4 23 12 12 28 1 12Zm4 0q7 10 14 0Q12 2 5 12Z"/><circle cx="12" cy="12" r="3.5"/>',
-    lifelink: '<path d="M12 21C-7 8 5-2 12 6c7-8 19 2 0 15Z"/>',
-    haste: '<path d="M12 1h9l-8 9h7L4 23l5-10H3Z"/>',
-    trample: '<path d="m1 4 10 8L1 20v-5l4-3-4-3Zm10 0 11 8-11 8v-5l5-3-5-3Z"/>',
-    reach: '<path d="M12 1 3 11h6v10h6V11h6Z"/><path d="m1 16 6 3v3l-6-3zm22 0-6 3v3l6-3z"/>',
-    menace: '<path fill-rule="evenodd" d="M1 2 8 8h8l7-6-2 12-9 8-9-8Zm3 8 4 5 3-2Zm16 0-4 5-3-2Z"/>',
-    'first-strike': '<path d="M22 2 20 9 11 16 14 19 12 21 8 17 4 22 2 20 6 15 3 12 5 10 8 13 16 4Z"/>',
-    'double-strike': '<path d="M3 1 8 4l11 15-2 2L5 8Zm18 0-5 3L5 19l2 2L19 8ZM3 13l8 6-2 2-8-6zm18 0-8 6 2 2 8-6z"/>',
-    flash: '<path d="m12 0 2 8 6-4-3 6 7 2-7 2 3 6-6-4-2 8-2-8-6 4 3-6-7-2 7-2-3-6 6 4Z"/>'
-  };
+  const { icons:art, summaries } = CTJumpArt;
   function badges(ids, printed=ids) {
     return ids.filter(id=>Object.hasOwn(art,id)).map(id=>{
       const key=id.replaceAll('-',' '), label=CTGlossary.terms.get(key).name;
@@ -28,27 +16,6 @@
         data-term="${key}" aria-haspopup="dialog" aria-label="Explain ${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${art[id]}</svg><span>${esc(label)}</span></button>`;
     }).join('');
   }
-
-  // Compact reminders for hand-sized cards. Timing, targets and exceptions
-  // stay in the full card, accessible from the same info button on touch.
-  const summaries = {
-    'Elvish Visionary':'On entry · Draw 1', 'Grasping Scoundrel':'+1/+0 attacking',
-    'Watertrap Weaver':'On entry · Freeze', 'Shambling Ghoul':'Enters tapped',
-    'Triton Shorestalker':'Can’t be blocked',
-    'Moment of Triumph':'+2/+2 · Gain 2 life', 'Divine Arrow':'4 to attacker or blocker',
-    Arrest:'No attacks, blocks or activations', 'Defiant Strike':'+1/+0 · Draw 1',
-    Pacifism:'Can’t attack or block', Rebuke:'Destroy attacker',
-    'One With the Wind':'+2/+2 · Flying', 'Drag Under':'Return · Draw 1',
-    Unsummon:'Return creature', Slimebind:'−4/−0', Divination:'Draw 2',
-    Leap:'Flying · Draw 1', Disperse:'Return nonland', 'Crippling Chill':'Freeze · Draw 1',
-    Disfigure:'−2/−2', "Night's Whisper":'Draw 2 · Lose 2 life',
-    "Eyeblight's Ending":'Destroy non-Elf', 'Raise Dead':'Graveyard to hand',
-    'Reave Soul':'Destroy power 3 or less', "Ob Nixilis's Cruelty":'−5/−5 · Exile if lethal',
-    Shock:'2 damage', 'Brute Strength':'+3/+1 · Trample', 'Bathe in Dragonfire':'4 to creature',
-    'Kindled Fury':'+1/+0 · First strike', 'Volcanic Hammer':'3 damage', 'Giant Growth':'+3/+3',
-    'Bite Down':'Deal power as damage', 'Clear Shot':'+1/+1 · Deal power',
-    'Prey Upon':'Fight', "Predator's Strike":'+3/+3 · Trample', 'Band Together':'Up to 2 deal power'
-  };
 
   const seat = i => i ? 'Computer' : 'You';
   const phases = { main1: 'Main 1', attack: 'Attack', block: 'Block', tricks: 'Damage', main2: 'Main 2' };
@@ -158,28 +125,31 @@
       const auras = c.auras?.map(x=>x.name).join(' · ');
       const type = land ? (d.thriving ? 'Land' : 'Basic Land') :
         d.kind==='creature' ? 'Creature' : d.type.includes('Aura') ? 'Aura' : d.type.split(' — ')[0];
-      const text = land ? (d.thriving ? 'Enters tapped' : '') :
-        summaries[c.name] || (!skills && d.type.split(' — ')[1]);
+      const subtype = d.kind==='creature' ? d.type.split(' — ')[1] : '';
+      const text = land ? (d.thriving ? 'Enters tapped' : '') : summaries[c.name];
+      const reminder = text ? `<span class="duel-line">${esc(text)}</span>` : '';
       const tilt = zone === 'hand' ? (i - (n-1)/2) * Math.min(1.7, 11/n) : 0;
       const tags = [legal && 'legal', pick?.id === c.id && 'suggest', attacker && 'attacking',
         blocking && 'blocking', c.tapped && 'used', land && 'land'].filter(Boolean).join(' ');
       const nameLine = c.name + number(s,c);
       const mana = land ? c.colors.map(color).join('') : cost(d);
       const power = d.kind === 'creature' ? stats.p + '/' + stats.t : '';
+      // A short reminder fits beside either stats or an ability, never both.
+      const inline = power ? !skills : !!skills;
       const aria = [nameLine, power, ...stats.abilities.map(name), auras, mark, c.damage && c.damage + ' damage'].filter(Boolean).join(' · ');
       return `<div class="duel-card c${d.color} ${tags}" data-id="${c.id}" style="${cardArt(c)};--tilt:${tilt}deg;--arc:${tilt*tilt*.34}px">
         <div class="duel-face">
           <button type="button" class="duel-action" data-do="card" data-value="${c.id}" aria-label="${esc(aria)}" draggable="${legal}"></button>
-          <span class="duel-title"><strong>${esc(nameLine)}</strong></span>
+          <span class="duel-title${nameLine.length>=16?' long':''}"><strong>${esc(nameLine)}</strong></span>
           <span class="duel-art">
             <span class="duel-cost">${mana}</span>
             <button class="duel-info" data-do="info" data-value="${c.id}" aria-label="Explain ${esc(nameLine)}">i</button>
+            ${c.damage ? `<em class="duel-wound">${esc(c.damage)} dmg</em>` : ''}
             ${auras ? '<small class="duel-aura">Aura</small>' : ''}
           </span>
-          <span class="duel-type">${esc(type)}</span>
-          ${skills ? `<span class="duel-traits">${skills}</span>` : ''}
-          ${text ? `<span class="duel-line">${esc(text)}</span>` : ''}
-          <span class="duel-bottom">${power ? `<b>${esc(power)}</b>` : ''}${c.damage ? `<em>${esc(c.damage)} dmg</em>` : ''}</span>
+          <span class="duel-type"><span>${esc(type)}</span>${subtype ? `<small${subtype.split(' ').some(word=>word.length>=10)?' class="long"':''}>${esc(subtype)}</small>` : ''}</span>
+          ${inline ? '' : reminder}
+          <span class="duel-bottom">${inline ? reminder : ''}${skills ? `<span class="duel-traits">${skills}</span>` : ''}${power ? `<b>${esc(power)}</b>` : ''}</span>
         </div>
         ${mark ? `<span class="duel-mark">${mark}</span>` : ''}
       </div>`;

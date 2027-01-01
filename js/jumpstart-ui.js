@@ -497,7 +497,7 @@
         ];
         let scenario = situations.find(s => s.id === active) || situations[0];
         // Flash is a spell timing example outside the ten keyword quizzes.
-        const choice = id => id==='flash' ? '<span class="js-ability"><span aria-hidden="true">✦</span>Flash</span>' : chip(id);
+        const choice = id => id==='flash' ? `<span class="js-ability" data-skill-icon="flash">${icon(id)}Flash</span>` : chip(id);
         const attackerIcon = id => id==='flash' ? '' : icon(id==='reach' ? 'flying' : id);
         const paint = () => {
           content.innerHTML = `<div class="js-battle">

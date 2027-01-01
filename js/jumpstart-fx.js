@@ -52,6 +52,60 @@
     ctx.beginPath(); ctx.moveTo(x,y-h); ctx.lineTo(x+w,y); ctx.lineTo(x,y+h);
     ctx.lineTo(x-w,y); ctx.closePath(); ctx.fill();
   }
+  // One deterministic pattern per keyword. Positions scale with the card.
+  const sparks={
+    flying:['#86e9ff','feather'], deathtouch:['#b0ff39','bubble'],
+    trample:['#ffb445','shard'], lifelink:['#ff8fbd','heart'],
+    haste:['#ff7032','cinder'], vigilance:['#ffdb74','orbit'],
+    menace:['#d877ff','shard'], reach:['#5effbb','leaf'],
+    flash:['#c3bcff','ray'], 'first-strike':['#ffe86d','ray'], 'double-strike':['#8bf5ff','ray']
+  };
+  function scatter(scene,p,key,at,span=650) {
+    const [hue,shape]=sparks[key];
+    const r=Math.min(90,Math.max(40,(p.width||p.w||65)*.82));
+    const count=scene.quick?9:22;
+    scene.paint(at,span,(c,t)=>{
+      c.translate(p.x,p.y);
+      for(let i=0;i<count;i++){
+        const u=(t-i%4*.048)*1.17;
+        if(u<=0 || u>=1) continue;
+        const rise=shape==='bubble'||shape==='heart'||shape==='cinder';
+        const a=i*2.39996+(shape==='orbit'?3*u:0);
+        const d=(.51+.53*((i*13)%17)/16)*r;
+        const dist=d*(shape==='orbit'?.78+.13*sin(u*tau):.17+ease(u)*.91);
+        const x=cos(a)*dist*(rise?.74:1);
+        const y=sin(a)*dist*(rise?.54:1)+(rise?-u*.88:shape==='shard'?u*u*.75:0)*r;
+        c.save();
+        c.translate(x,y);
+        c.globalAlpha=clamp(u*9)*clamp((1-u)*1.9);
+        const size=(2.8+i%5*.72)*(1-u*.49);
+        if(i%3===0) glow(c,0,0,size*2.8,hue,.54);
+        c.scale(size,size);
+        c.fillStyle=i%4===1?'#fffde0':hue;
+        if(shape==='bubble'){
+          c.strokeStyle=hue; c.lineWidth=.24;
+          c.beginPath(); c.arc(0,0,.78,0,tau); c.stroke();
+          c.fillStyle='#ffffdd'; gem(c,-.28,-.32,.22,.25);
+        } else if(shape==='heart'){
+          c.beginPath(); c.moveTo(0,1); c.bezierCurveTo(-2,-.6,-.56,-1.4,0,-.5);
+          c.bezierCurveTo(.56,-1.4,2,-.6,0,1); c.fill();
+        } else if(shape==='ray'||shape==='cinder'){
+          c.rotate(shape==='ray'?a:Math.PI/2+.3*sin(a));
+          gem(c,0,0,2.8*(1-u)+.5,.33);
+        } else if(shape==='leaf'||shape==='feather'){
+          c.rotate(a+u*3); c.beginPath(); c.moveTo(-1.65,0);
+          c.quadraticCurveTo(.4,-1.4,1.6,0); c.quadraticCurveTo(-.2,.9,-1.65,0); c.fill();
+          c.fillStyle='#fffde4'; gem(c,.4,0,1.5,.13);
+        } else {
+          c.rotate(a+u*4);
+          gem(c,0,0,shape==='orbit'?.33:.65,1.45);
+          c.fillStyle='#fff7da'; gem(c,0,0,1.2,.22);
+        }
+        c.restore();
+      }
+    });
+  }
+
   // Five distinct outlines, also distinguishable without hue.
   function seal(ctx,key,r,t) {
     ctx.save();
@@ -168,6 +222,7 @@
     const lift=t=>sin(Math.PI*t);
     const path=t=>[dx*t*travel,dy*t*travel-height*lift(t)];
     const ms=flightTime+returnTime;
+    scatter(scene,p,'flying',start,ms);
     const pose=(progress,bank)=>{
       const [x,y]=path(progress), up=lift(progress);
       const roll=(p.used?90:0)*(1-Math.min(1,progress*4))+bank*up*10;
@@ -246,10 +301,8 @@
     const skull=scene.mount(document.createElement('div'));
     skull.className='js-venom';
     skull.style.cssText+=`;left:${p.x}px;top:${p.y}px;width:${size*1.22}px`;
-    skull.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M19 47 9 43 12 34C-6 2 70 2 52 34L55 43 45 47 41 60 36 51 32 58 28 51 23 60Z" fill="#bcff50" stroke="#edffad" stroke-width="2"/>
-      <path d="M15 25 29 32C25 44 11 39 15 25 M49 25 35 32C39 44 53 39 49 25 M32 36 27 45 37 45Z" fill="#173416"/>
-    </svg>`;
+    skull.innerHTML=crest('deathtouch');
+    scatter(scene,p,'deathtouch',at,860);
     scene.animate(skull,[{opacity:0,scale:'.24'},{opacity:1,scale:'1.13',offset:.22},
       {opacity:1,scale:'.94',offset:.45},{opacity:0,scale:'1.16',transform:'translateY(-30px)'}],at,790,'ease-out','both');
     scene.paint(at,870,(c,t)=>{
@@ -281,10 +334,13 @@
     const path=t=>[p.x+dx*t,p.y+dy*t-bend*sin(t*Math.PI)];
     const mark=scene.mount(document.createElement('div'));
     mark.className='js-surplus';
-    mark.textContent='Trample −'+amount;
+    mark.innerHTML=crest('trample',true);
+    mark.append('Trample −'+amount);
+    scatter(scene,p,'trample',start,520);
+    scatter(scene,q,'trample',start+spillTime,480);
     scene.animate(mark,Array.from({length:17},(_,i)=>{
       const t=i/16,[x,y]=path(t);
-      return {transform:`translate(${Math.max(62,Math.min(innerWidth-62,x))}px,${Math.max(25,y-29)}px) translate(-50%,-50%)`,
+      return {transform:`translate(${Math.max(79,Math.min(innerWidth-79,x))}px,${Math.max(25,y-29)}px) translate(-50%,-50%)`,
         opacity:Math.min(1,t*7,(1-t)*7)};
     }),start,spillTime,'linear','both');
     scene.paint(start,spillTime,(c,t)=>{
@@ -307,19 +363,19 @@
   // One scene clock for the travelling markers, their trails and the number
   // at the destination. The teaching guide uses these same screen-space cues.
   const flowTime=590;
-  const emblems={
-    lifelink:'M32 55C-19 22 17 -7 32 16C47 -7 83 22 32 55Z',
-    haste:'M30 2H55L35 25H51L9 62L24 34H10Z',
-    vigilance:'M32 3Q43 11 57 11Q59 47 32 61Q5 47 7 11Q21 11 32 3ZM12 29Q32 6 52 29Q32 52 12 29ZM24 29A8 8 0 1 0 40 29A8 8 0 1 0 24 29Z',
-    flash:'M32 1L37 21L54 9L43 27L63 32L43 37L54 55L37 43L32 63L27 43L10 55L21 37L1 32L21 27L10 9L27 21Z',
-    menace:'M2 6L20 20L32 16L44 20L62 6L55 42L32 60L9 42ZM10 26L21 41L29 35ZM54 26L43 41L35 35Z',
-    reach:'M32 2L50 27L36 21V46L48 37V48L32 61L16 48V37L28 46V21L14 27Z'
-  };
-  function emblem(scene,key,at,duration,path,label='') {
+  function crest(key,small=false) {
+    const icon=window.CTJumpArt?.icons[key];
+    if (!icon) return '';
+    const rim=small?'':`<path fill="#161327" stroke="currentColor" stroke-width=".6" d="M12 -2L22 2L26 12L22 22L12 26L2 22L-2 12L2 2Z"/>
+      <circle cx="12" cy="12" r="12.5" fill="none" stroke="#ffe49c" stroke-width=".4"/>
+      <path fill="#fff2b2" d="M12 -5L13 -2L12 0L11 -2ZM12 29L13 26L12 24L11 26ZM-5 12L-2 11L0 12L-2 13ZM29 12L26 11L24 12L26 13Z"/>`;
+    return `<svg viewBox="${small?'0 0 24 24':'-5 -5 34 34'}" aria-hidden="true">${rim}${icon}</svg>`.replace(/>\s+</g,'><');
+  }
+  function emblem(scene,key,at,duration,path,label='',icon=key) {
     const el=scene.mount(document.createElement('div'));
     el.className='js-charm';
     el.dataset.cue=key;
-    if (emblems[key]) el.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" d="${emblems[key]}"/></svg>`;
+    el.innerHTML=crest(icon,!!label);
     if (label) el.append(label);
     scene.animate(el,Array.from({length:21},(_,i)=>{
       const t=i/20,[x,y]=path(t);
@@ -332,6 +388,7 @@
     if (!from || !to) return;
     const lift=Math.min(108,Math.hypot(to.x-from.x,to.y-from.y)*.24,from.y*.58,to.y*.55);
     const path=t=>[mix(from.x,to.x,t),mix(from.y,to.y,t)-lift*sin(Math.PI*t)];
+    scatter(scene,to,'lifelink',at+flowTime-80,570);
     emblem(scene,'lifelink',at,flowTime,path,'+'+amount);
     scene.paint(at,flowTime+230,(c,t)=>{
       const head=t*(1+230/flowTime);
@@ -362,7 +419,9 @@
     const back=kind==='second', hue=back?'#6deaff':'#ffd451';
     const label=kind==='single'?'First strike':back?'Double strike II':'Double strike I';
     const r=Math.min(78,Math.max(38,p.w*.73));
-    emblem(scene,'strike',at-100,500,t=>[Math.max(98,Math.min(innerWidth-98,p.x)),p.y+38-13*t],label);
+    const icon=kind==='single'?'first-strike':'double-strike';
+    scatter(scene,p,icon,at,465);
+    emblem(scene,'strike',at-100,500,t=>[Math.max(98,Math.min(innerWidth-98,p.x)),p.y+38-13*t],label,icon);
     scene.paint(at-95,475,(c,t)=>{
       c.translate(p.x,p.y);
       c.globalCompositeOperation='lighter'; c.rotate(back?.8:-.8);
@@ -389,6 +448,7 @@
   function fire(scene,p,q,start,duration) {
     if (!p || !q) return;
     const path=t=>[mix(p.x,q.x,t),mix(p.y,q.y,t)-32*sin(Math.PI*t)];
+    scatter(scene,p,'haste',start,duration+220);
     emblem(scene,'haste',start,duration,path);
     scene.paint(start,duration+360,(c,t)=>{
       c.globalCompositeOperation='lighter';
@@ -426,6 +486,7 @@
     if (!p) return;
     const hue={vigilance:'#ffda78',menace:'#d586ff',reach:'#52ffd3',flash:'#b9baff'}[key];
     const r=Math.min(68,Math.max(33,p.w*.62));
+    scatter(scene,p,key,start,640);
     emblem(scene,key,start,640,t=>[p.x,p.y+(key==='reach'?r*(.48-t*1.5):-t*15)]);
     scene.paint(start,640,(c,t)=>{
       c.translate(p.x,p.y); c.globalCompositeOperation='lighter';
@@ -494,10 +555,46 @@
     scene.play();
   }
 
-  function begin(battle) {
+  // Use one ordered timeline for the two Jumpstart tables. Each group is
+  // one attack in a single damage step, including the blockers hitting back.
+  function order(hits,key) {
+    const groups=new Map(), timeline=new Map();
+    for (const hit of hits) {
+      const k=key(hit);
+      if (!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(hit);
+    }
+    let next=0;
+    for (const group of groups.values()) {
+      const flying=group.some(h=>h.flying);
+      const start=next+175, hit=start+(flying?flightTime:310);
+      const spill=group.some(h=>h.trample)?spillTime:0;
+      const drain=group.some(h=>h.lifelink)?flowTime+145:0;
+      next=hit+Math.max(490,Math.max(spill,flying?returnTime:0)+Math.max(235,drain));
+      for (const h of group) timeline.set(h,{start,hit,end:next});
+    }
+    return timeline;
+  }
+
+  function lunge(scene,el,p,q,delay,blade) {
+    if (!p || !q) return;
+    const dx=q.x-p.x,dy=q.y-p.y,d=Math.max(1,Math.hypot(dx,dy));
+    const bank=blade==='second'?1:blade?-1:0;
+    const shift=k=>`translate(${dx/d*k}px,${dy/d*k+bank*25}px) rotate(${bank*12}deg)`;
+    scene.animate(el,[
+      { transform:'translate(0,0) scale(1)',opacity:0 },
+      { transform:shift(-13)+' scale(1.08)',opacity:1,offset:.23,easing:'cubic-bezier(.66,0,.85,.45)' },
+      { transform:shift(Math.max(d*.58,d-Math.max(42,q.w*.74)))+' scale(1.1)',opacity:1,offset:.58,easing:'ease-out' },
+      { transform:shift(0)+' scale(1)',opacity:0 }
+    ],delay,420,'linear');
+    scene.animate(el,[{visibility:'visible'},{visibility:'visible'}],delay,420);
+    el.style.visibility='hidden';
+    scene.arc(p,q,blade==='second'?'U':'gold',delay+80,166,bank || .28);
+  }
+  function begin(battle,deliberate=false) {
     cancel();
     if (!enabled(battle)) return null;
-    const quick = speed==='quick', rate = quick ? .56 : 1;
+    const quick = speed==='quick', rate = quick ? .56 : deliberate ? 1.26 : 1;
     const animations = [], paints = [], elements = [];
     let canvas, ctx, frame, start, end=0;
     function stop() {
@@ -505,6 +602,9 @@
       for (const a of animations) a.cancel();
       for (const el of elements) el.remove();
       if (current === scene) current = null;
+      const callback=scene.onStop;
+      scene.onStop=null;
+      callback?.();
     }
     function animate(el, frames, delay, duration, easing='linear', fill='none') {
       if (!el) return;
@@ -512,7 +612,7 @@
       end = Math.max(end,delay+duration);
     }
     function paint(delay,duration,fn,layer=0) {
-      if (paints.length >= 64) return;
+      if (paints.length >= 320) return;
       paints.push({delay,duration,fn,layer});
       end = Math.max(end,delay+duration);
     }
@@ -651,11 +751,12 @@
         c.fillStyle=gain?'#083b30':'#531b18'; c.strokeStyle=hue; c.lineWidth=2;
         c.shadowColor='#000'; c.shadowBlur=7;
         c.beginPath();
-        for(let i=0;i<20;i++) {
-          const a=i*tau/20,r=radius*(i%2?.85:1.19);
+        for(let i=0;i<8;i++) {
+          const a=i*tau/8,r=radius*(i%2?1:1.14);
           c.lineTo(cos(a)*r*1.24,sin(a)*r);
         }
         c.closePath(); c.fill(); c.stroke(); c.shadowBlur=0;
+        c.save(); c.scale(.88,.84); c.strokeStyle='#ffefb887'; c.lineWidth=1; c.stroke(); c.restore();
         c.fillStyle='#fff8df'; c.textAlign='center'; c.textBaseline='middle';
         c.font='bold '+Math.round(radius*1.08)+'px Georgia,serif';
         c.fillText(text,0,1,radius*1.85);
@@ -684,6 +785,15 @@
     badge.addEventListener('animationend',done);
     badge.addEventListener('animationcancel',done);
   }
+  // Each player can apply the shared preview separately. Consume the
+  // matching board transitions once, so a death doesn't shatter twice.
+  let shown;
+  function shownCombat(ids,result) {
+    const s=window.CT.S;
+    shown={turn:s.table.turnSeq,deal:s.table.openingDeal,until:performance.now()+90000,
+      dead:new Set(result.dead.map(c=>ids[c.side]+':'+c.id)),
+      life:new Map(ids.map((id,i)=>[id,result.delta[i]]))};
+  }
   // The full table already animates draws. Add only public battlefield and
   // life cues. Check public graveyard IDs to distinguish deaths from other moves.
   function watchTable(game) {
@@ -706,11 +816,18 @@
       }
       const old=previous;
       previous={layout,life,cards};
-      if (!old || old.layout!==layout || !enabled()) return;
+      if (!old || old.layout!==layout || !enabled() || current?.sharedCombat) return;
+      const t=window.CT?.S?.table;
+      if (shown && (shown.turn!==t?.turnSeq || shown.deal!==t?.openingDeal || performance.now()>shown.until)) shown=null;
       let scene;
       const get=()=>scene || (scene=begin());
       for (const [pid,{value,el}] of life) {
         const diff=value-old.life.get(pid)?.value;
+        if (diff && shown?.life.has(pid)) {
+          const expected=shown.life.get(pid);
+          shown.life.delete(pid);
+          if (expected===diff) continue;
+        }
         const p=diff && point(el);
         if (!p) continue;
         get().number(p,diff,0,true);
@@ -723,19 +840,28 @@
         if (cards.has(id) || !pos || !table || $('.w-cardback',el) || !life.has(pid)) continue;
         const player=pid===table.pid ? table.me : table.players[pid];
         if (!player?.zones.graveyard?.some(c=>String(c.iid)===iid)) continue;
-        const art=$('img,.ph',el);
+        if (shown?.dead.delete(id)) continue;
+        const art=$('.js-table-face',el) || $('img,.ph',el);
         if (!art) continue;
         if (broken++<4) shatter(get(),pos,art,0,tapped);
         else get().bloom(pos,'gold',0,41,'dust');
       }
       const arrivals=[...cards].filter(([id])=>!old.cards.has(id));
       // A newly visible board, restored session or layout change is not a cast.
-      if (arrivals.length<=3) {
-        for (const [, {el}] of arrivals) {
+      if (arrivals.length<=3 || (table?.jumpstart && table.table?.started && table.role!=='solo' && arrivals.length<=8)) {
+        for (const [, {el,pid,iid}] of arrivals) {
           if (!old.life.has(el.dataset.pid) || $('.w-cardback',el)) continue;
           const p=point(el);
-          if (p) get().bloom(p,el.classList.contains('land')?'G':'W',0,Math.min(82,p.w*.8));
-          for (const icon of el.querySelectorAll('.cstat .ability:not(.word)')) signal(icon,150);
+          if (p) {
+            const player=pid===table?.pid ? table.me : table?.players[pid];
+            const c=player?.zones.battlefield.find(c=>c.iid===iid), d=player?.defs?.[c?.id];
+            const haste=!!$('.jtf-key[data-term="haste"],.ability[aria-label^="Haste"]',el);
+            const flash=d?.jumpFlash || /(?:^|[,\n])\s*flash\b(?=\s*(?:[,(.\n]|$))/i.test(d?.oracle||'');
+            if (haste) fire(get(),{x:p.x-65,y:Math.min(innerHeight-20,p.y+115)},p,0,440);
+            if (flash) guard(get(),'flash',p,90);
+            get().bloom(p,el.classList.contains('land')?'G':'W',haste?420:0,Math.min(82,p.w*.8));
+          }
+          for (const icon of el.querySelectorAll('.cstat .ability:not(.word),.jtf-key')) signal(icon,150);
         }
       }
       for (const [id,{el,tapped}] of cards) {
@@ -757,7 +883,7 @@
         queue();
       } else {
         board.disconnect(); cancelAnimationFrame(scheduled); scheduled=0;
-        previous=null; cancel();
+        previous=null; shown=null; cancel();
       }
     }
     new MutationObserver(sync).observe(game,{attributes:true,attributeFilter:['class']});
@@ -769,5 +895,5 @@
   window.addEventListener('resize',cancel);
   document.addEventListener('visibilitychange',cancel);
   document.addEventListener('keydown',e=>{ if (e.key==='Escape') cancel(); });
-  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter, signal, practice, soar, venom, trample, flightTime, returnTime, spillTime, flowTime, lifeFlow, blade, fire, guard };
+  window.CTJumpFX = { shownCombat, order, lunge, begin, cancel, enabled, point, setSpeed, tint, shatter, signal, practice, soar, venom, trample, flightTime, returnTime, spillTime, flowTime, lifeFlow, blade, fire, guard };
 })();

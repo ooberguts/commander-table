@@ -17,7 +17,9 @@ Open **`duel.html`** in the extracted folder and press **Play computer**. You ca
 
 ### Creature abilities
 
-[See a card up close](screenshots/jumpstart-card.jpg). In a computer duel, the top of each card shows its name and mana cost. The strip below the art gives the type. A spell has a short reminder. **2/3** at the bottom right of a creature means 2 power and 3 toughness. Hover over the card for a larger view or use **i** for the full rules. The smallest cards save space by hiding the type or showing only the ability icons.
+[See a card up close](screenshots/jumpstart-card.jpg). In a computer duel, the top of each card shows its name and mana cost. The strip below the art gives the type. A spell has a short reminder. **2/3** at the bottom right of a creature means 2 power and 3 toughness. Hover over the card for a larger view or use **i** for the full rules. The type stays visible even with two abilities. The narrow strip beside the stats uses icons. Open **i** for the full creature type, labeled stats and a short explanation of each keyword. [See the phone view](screenshots/jumpstart-mobile-reader.jpg).
+
+Computer duels start with local scenery. Check **Use Scryfall art (online)** in setup or in **☰** to see each card’s own illustration. This preference stays in the browser. Online art requests go to Scryfall for visible cards. Turn it off for a completely offline game.
 
 In a computer duel, hover over a badge or focus it with the keyboard to read the rule. Click, tap or press **Enter** to pin the explanation. Follow an underlined word for the next rule. **Escape** takes you back one level. Reading a badge leaves the card where it is.
 
@@ -50,7 +52,7 @@ The deck deals the opening hand. When you cast, trails show which lands paid for
 
 Open **☰ → Animation speed** for **Full**, **Quick** or **Off**. Turn on **Sound effects** there for paper, impact and shattering sounds. Sound starts off. These settings apply to computer duels. You can still play or undo while effects are running. A device request for reduced motion takes priority.
 
-On the full Jumpstart table, animation follows your existing display preferences. A visible card breaks when players move it from the battlefield to the graveyard. Players still resolve the rules themselves. [See examples and the design review](JUMPSTART-EFFECTS.md).
+On the full Jumpstart table, animation follows your existing display preferences. A visible card breaks when players move it from the battlefield to the graveyard. Two-player Jumpstart also offers [shared combat](#play-together). [See examples and the design review](JUMPSTART-EFFECTS.md).
 
 ### Reading the practice table
 
@@ -111,13 +113,25 @@ Start with the ten **Teaching packs**. **Choose a first matchup** can give both 
 
 Both players need this fork. Use **Host a game**, choose your opening-hand settings and share the five-character room code. Your friend picks two packs, enters that room code and presses **Join**. An invite opened in this version offers **Join with Jumpstart**. If you opened a local file, share the room code instead of a link to your computer. To match deck lists, use **Copy my code** and **Use code** with a separate pair code such as `learn_watch+learn_canopy`. You can still join the same room with different decks.
 
+### Share a combat step
+
+Once two compatible Jumpstart players start a game, either can use **i** to read a visible creature. [Open the reader](screenshots/jumpstart-reader.jpg). In multiplayer, **Printed card** expands the original card when available.
+
+1. The active player presses **Choose attackers**, selects ready creatures by name or on the table and confirms with **Attack with…**. A targeting arrow to the other player can preselect an attacker.
+2. The defender chooses an attacker, then a legal blocker. Repeat for multiple blockers or click a blocker again to remove it. Damage goes to blockers in the order selected. Press **Confirm blocks** or **No blocks**. [See the choices](screenshots/jumpstart-blocks.jpg).
+3. Both players can check [the result](screenshots/jumpstart-review.jpg) and choose **Change blocks**. Resolve tricks and adjust stats first. The active player selects **Show combat** when ready.
+4. Follow the [numbered exchanges](screenshots/jumpstart-multiplayer.webp). Early strikes happen before regular damage. Within each step, damage is simultaneous. You can skip motion independently.
+5. Choose **Apply mine** to change your own life, tap attacking creatures without Vigilance and move your fallen creatures to the graveyard. Undo reverses your own changes. **Handle manually** leaves the board for you to update.
+
+The helper uses public creatures, displayed stats and supported abilities. Players handle other effects, previous damage, triggers and unusual cards. Use the normal table controls when you need a different result. The helper is optional and needs both players on this build.
+
 ### Look up a word while playing
 
 Hover over an underlined word or use Tab to focus it. Click, tap or press Enter to pin it. Follow a word inside the definition to go deeper. Press Escape or **Back** to go up one level. Try **Blue → Control** or **Green → Landfall → Browse Landfall packs** in the pack picker. Color descriptions cover common strategies. The deck list shows exactly what is in your packs.
 
 Right-click one of your face-up cards or a card in your own hand and choose **Explain this card**. The guide links its type, cost, stats and rules text to the same definitions. **Jumpstart guide → Glossary** searches the full list. The **Abilities** tab uses examples from your battlefield, hand and deck first. Practice progress stays in this browser.
 
-**Try combat** lets you try three decisions for each of 11 abilities without changing the real game. Pick Lifelink, block with the 3/3 and compare both life totals. Then try Double strike against each blocker and with no block. **Turn guide** explains what happens when. Like the rest of Commander Table, players handle responses, effects, damage and life totals themselves.
+**Try combat** lets you try three decisions for each of 11 abilities without changing the real game. Pick Lifelink, block with the 3/3 and compare both life totals. Then try Double strike against each blocker and with no block. **Turn guide** explains what happens when. Players still handle responses and other card effects. Two-player Jumpstart can help with damage and life totals.
 
 ## Pre-con decks (no deck yet?)
 

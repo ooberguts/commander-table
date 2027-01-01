@@ -1,5 +1,5 @@
 /* The computer table deliberately has no deck resolver, room or relay.
- * It only uses the printed facts and artwork bundled with this copy. */
+ * Card facts and default scenery are local. Art crops are opt-in. */
 (function () {
   'use strict';
   const { esc } = UI;
@@ -46,6 +46,21 @@
 
   const title = ids => ids.map(id => themes[id].theme).join(' + ');
   const artStyle = p => `--picture:url('../assets/backgrounds/${art[p.id.slice(6)]}.webp')`;
+  let onlineArt=false;
+  try { onlineArt=localStorage.getItem('ct.duel.art')==='on'; } catch { /* offline by default */ }
+  const artChoice=()=>`<label class="duel-art-choice"><input type="checkbox" data-art-choice ${onlineArt?'checked':''}>Use Scryfall art (online)</label>`;
+  function wireArt(el) {
+    const mode=$('.duel-mode');
+    const refresh=()=>{ mode.textContent=onlineArt?'Computer duel':'Offline duel'; };
+    refresh();
+    el.querySelector('[data-art-choice]').onchange=e=>{
+      onlineArt=e.target.checked;
+      try { localStorage.setItem('ct.duel.art',onlineArt?'on':'off'); } catch { /* session only */ }
+      refresh();
+      if (state && root.classList.contains('duel-board')) render();
+    };
+  }
+
   // Reuse the bundled scenes, with consistent landscapes for mana sources.
   function cardArt(c) {
     const d = CTDuelCards[c.name];
@@ -60,7 +75,11 @@
     const pack = themes['learn_' + scene] || decks.find(p => p.cards.some(([,n]) => n === c.name))
       || decks.find(p => p.colors === d.color);
     const focus = d.kind === 'land' ? 50 : Array.from(c.name).reduce((n,ch)=>n+ch.charCodeAt(0),0) % 88 + 6;
-    return artStyle(pack) + ';--focus:' + focus + '%';
+    const bg=artStyle(pack) + ';--focus:' + focus + '%';
+    const id=onlineArt && CTJumpIndex[c.name]?.id;
+    if (!id || !/^[a-f0-9-]{36}$/.test(id)) return bg;
+    // A second background keeps each face illustrated if the image fails.
+    return bg+`;--illustration:url('https://cards.scryfall.io/art_crop/front/${id[0]}/${id[1]}/${id}.jpg')`;
   }
   const color = c => `<i class="pip c${c}" aria-label="${colors[c]}" title="${colors[c]}">${c}</i>`;
   const cost = d => d.kind === 'land' ? color(d.color) : (d.cost > 1 ? `<i class="pip generic">${d.cost - 1}</i>` : '') + color(d.color);
@@ -105,11 +124,12 @@
             <option value="rush">Fire Rush + Dawn Watch</option><option value="fangs">Midnight Fangs + Stampede</option>
             <option value="random">Surprise me</option></select></label>
           <label>Help<select id="coaching">${tipOptions()}</select></label>
-          <p id="tipSummary"></p>
+          <p id="tipSummary"></p>${artChoice()}
           <button data-do="start" class="primary" id="startDuel">Play computer</button>
           ${past ? `<button data-do="resume">Resume round ${esc(past.state.turn)} · ${esc(title(past.pair))}</button>` : ''}
         </aside>
       </div><footer>Plays entirely on this device. No account, room or connection required. <button data-do="about">Credits</button></footer>`;
+    wireArt(root);
     $('#versus').value = opponent;
     $('#versus').onchange = e => { opponent = e.target.value; };
     const update = () => {
@@ -154,9 +174,12 @@
       return 'Gains ' + id.replaceAll('-',' ') + source + '.';
     });
     const rule = d.thriving && card ? 'Enters tapped. The game sets its colors automatically. Tap for one mana of ' + card.colors.map(k=>colors[k].toLowerCase()).join(' or ') + '.' : d.text || (d.kind === 'creature' ? 'This creature has no extra abilities.' : 'Play one land per turn.');
-    const header = enlarged ? `<b>${esc(name)}<span>${cost(d)}</span></b><div class="duel-preview" style="${cardArt(card)}"></div>` :
-      `<b>${cost(d)} ${esc(name)}</b>`;
-    return `<div class="duel-facts${enlarged ? ' duel-print c'+d.color : ''}">${header}<div class="duel-print-type">${rich(d.type)}${statsLine}</div>
+    if (enlarged) {
+      const note=d.thriving ? rule : d.note?.startsWith('No special abilities.') ? '' : d.note;
+      return CTJumpArt.reader({name,type:d.type,frame:d.color,style:cardArt(card),cost:d.thriving?card.colors.map(color).join(''):cost(d),
+        power:d.kind==='creature'?stats.p+'/'+stats.t:'',keys:stats.abilities,note,status:[...grants,notes].filter(Boolean).join(' · ')});
+    }
+    return `<div class="duel-facts"><b>${cost(d)} ${esc(name)}</b><div class="duel-print-type">${rich(d.type)}${statsLine}</div>
       ${badges ? `<div class="duel-key">${badges}</div>` : ''}
       ${grants.length && rule.startsWith('No special abilities.') ? '' : `<p>${rich(rule)}</p>`}
       ${grants.map(line=>`<p class="duel-status">${rich(line)}</p>`).join('')}
@@ -283,9 +306,10 @@
     if (box) box.hidden = true;
     root.querySelectorAll('.paying').forEach(el=>el.classList.remove('paying'));
   }
+  window.addEventListener('resize',hidePreview);
   function inspect(el) {
     hidePreview();
-    if (dragging || document.querySelector('.w-dialog')) return;
+    if (innerWidth<680 || dragging || document.querySelector('.w-dialog')) return;
     const c = byId(el.dataset.value);
     if (!c) return;
     const opts = usable(c.id);
@@ -333,7 +357,7 @@
     const opts = target == null ? all : all.filter(a=>a.target===target);
     if (!explain && opts.length===1 && (opts[0].target==null || target!=null) && opts[0].kind!=='activate') return act(opts[0]);
     const why = CTDuelTable.reason(state,c,opts,colors);
-    const m = modal(c.name, `${details(c.name,c)}<p>${rich(why)}</p><div class="duel-options">${opts.map((a,i)=>
+    const m = modal(c.name, `${details(c.name,c,true)}<p>${rich(why)}</p><div class="duel-options">${opts.map((a,i)=>
       `<button data-do="resolve" data-value="${i}">${esc(CTDuelTable.move(state,a))}</button>`).join('')}</div>`);
     actions(m.el, (_,i)=>{m.close();act(opts[+i]);});
   }
@@ -343,11 +367,12 @@
     const m = modal('Table menu', `<div class="duel-tools"><button data-do="rules">How to play</button>
       <button data-do="terms">Glossary</button><button data-do="setup">Change decks</button></div>
       <p>Space advances the phase. Ctrl or ⌘ Z undoes the last move. Right-click a card for details.</p>
-      ${motion.menu()}
+      ${motion.menu()}${artChoice()}
       <h3>Playmat</h3><div class="appearance-grid background-grid">${CTAppearance.renderBackgrounds(look.background)}</div>
       <h3>Card back</h3><div class="appearance-grid cardback-grid">${CTAppearance.renderCardBacks(look.cardBack)}</div>
       <p>This look is saved for Jumpstart duels only.</p>`);
     motion.wire(m.el);
+    wireArt(m.el);
     actions(m.el, key=>{m.close(); ({setup,rules,terms:glossary})[key]();});
     m.el.addEventListener('click',e=>{
       const tile = e.target.closest('[data-appearance-id]');
@@ -395,7 +420,7 @@
     }
     if (key==='shuffle') {selected=randomPair();selection();}
     if (key==='list') cardList(themes[v]);
-    if (key==='about') modal('Credits','<p>Commander Table by Chris Call. This fan-made teaching mode is free for noncommercial use. Magic and its card names belong to Wizards of the Coast. See the included license for terms.</p>');
+    if (key==='about') modal('Credits','<p>Commander Table by Chris Call. This fan-made teaching mode is free for noncommercial use. Magic and its card names belong to Wizards of the Coast. Optional card illustrations come from Scryfall and belong to their respective artists. See the included license for terms.</p>');
     if (key==='start') start();
     if (key==='resume') resume();
     if (key==='card' || key==='info') cardAction(v,key==='info');
