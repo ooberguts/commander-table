@@ -4,8 +4,8 @@
     python tools/bump-version.py 0.7.4
 
 Updates:
-  - index.html, admin.html and duel.html   <meta name="app-version" content="X">
-  - all HTML files   ?v=X on every local css/js link (so browsers never mix cached old files with a new page)
+  - index.html and admin.html   <meta name="app-version" content="X">
+  - both HTML files   ?v=X on every local css/js link (so browsers never mix cached old files with a new page)
   - js/app.js    const APP_VERSION = 'X';
 Add the CHANGELOG.md entry yourself.
 """
@@ -36,17 +36,12 @@ def main() -> int:
     if admin_html is not None:
         admin_html, n_admin_meta = re.subn(r'(<meta name="app-version" content=")[^"]*(">)', rf"\g<1>{v}\g<2>", admin_html)
         admin_html, n_admin_assets = re.subn(r'((?:src|href)="(?:css|js)/[^"?]+\.(?:css|js))(?:\?v=[^"]*)?"', rf'\g<1>?v={v}"', admin_html)
-    duel = ROOT / "duel.html"
-    duel_html = duel.read_text(encoding="utf-8")
-    duel_html = re.sub(r'(<meta name="app-version" content=")[^"]*(">)', rf"\g<1>{v}\g<2>", duel_html)
-    duel_html = re.sub(r'((?:src|href)="(?:css|js)/[^"?]+\.(?:css|js))(?:\?v=[^"]*)?"', rf'\g<1>?v={v}"', duel_html)
     if n_meta != 1 or n_const != 1 or n_assets < 5 or (admin_html is not None and (n_admin_meta != 1 or n_admin_assets < 3)):
         print(f"Unexpected matches: meta={n_meta} APP_VERSION={n_const} assets={n_assets} admin_meta={n_admin_meta} admin_assets={n_admin_assets}; nothing written.")
         return 1
     index.write_text(html, encoding="utf-8", newline="\n")
     if admin_html is not None:
         admin.write_text(admin_html, encoding="utf-8", newline="\n")
-    duel.write_text(duel_html, encoding="utf-8", newline="\n")
     app.write_text(js, encoding="utf-8", newline="\n")
     print(f"Version set to {v}: meta, APP_VERSION and {n_assets} asset links.")
     return 0

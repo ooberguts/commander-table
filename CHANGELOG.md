@@ -6,44 +6,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.131.0] - 2026-12-30
-
-### Added
-- [Full Jumpstart change list, screenshots and seven revised teaching lists](docs/JUMPSTART-0.131.md).
-- Choose attackers and blockers in two-player Jumpstart. Check the shared damage preview and watch numbered exchanges. Each player can apply their own result, undo it or play manually.
-- Open **i** to see an illustrated reader with a full type, labeled stats and an explanation per ability. Computer duels now show MTG illustrations from Scryfall by default. Artwork switches automatically when the connection changes.
-- Play a complete Jumpstart game against a local computer from `duel.html`. The ten teaching packs, card explanations and table backgrounds work offline.
-- Follow guided moves, switch to light hints or free play, inspect legal actions and targets, undo a move and resume an unfinished game.
-- The full table carries two selected teaching packs and your help setting into offline setup.
-- Choose Sidebar, Grid or Stage in computer duels. Change the playmat and card backs without changing the full table.
-- Drag cards to play or block. Hover to see which lands would pay for a spell, then inspect the highlighted words.
-- Preview combat damage, projected life totals and creature losses before resolving combat.
-- Watch the deal, mana payment, attacks and damage in Jumpstart duels. Choose Full, Quick or Off in the table menu and opt into sound effects.
-- Read animated Flying, Deathtouch and other ability badges during computer duels. Open each rule for a play example. The full Jumpstart table highlights the matching markers.
-- Watch flying attackers cross the battlefield, Deathtouch mark a damaged creature and Trample carry excess damage to the defending player. Replay all three in **Try combat**.
-- See Lifelink carry life home, Haste leave fire behind and First Strike and Double Strike connect in separate damage steps. Vigilance, Menace, Reach and Flash have their own effects too.
-- Try all 11 abilities with three choices each in the Jumpstart guide.
-- Cards that die break into pieces of their own faces. Return and exile keep the card intact. The full Jumpstart table checks public graveyard moves before showing a shatter.
-
-### Changed
-- Gave computer and multiplayer Jumpstart cards matching color frames, mana costs, type bars, short reminders, power and toughness boxes and a matching enlarged view.
-- Adjusted teaching lists after simulated matchups showed an advantage for white and a disadvantage for blue. The [balance report](docs/JUMPSTART-BALANCE.md#offline-matchups) explains how to reproduce the comparison.
-
-### Fixed
-- Kept the Creature type and artwork visible when two abilities share a card. Moved duplicate information off the illustration.
-- Guided blocking now checks whether multiple attackers would deal lethal damage together.
-
-## [0.130.0] - 2026-12-30
-
-### Added
-- The Jumpstart fork adds ten original teaching packs, recommended first matchups, a searchable pack gallery, card previews and a way to join a friend with two packs.
-- Choose a guided solo lesson, light reminders or free play. The in-game guide includes ten ability lessons, interactive combat examples and a turn reference.
-- Follow linked definitions for the five colors and common Magic terms, or right-click a card to explain its cost, stats and rules text.
-
-### Changed
-- Solo lessons check mana colors, the chosen attacker and its damage, including vigilance, haste, double strike and lifelink. Matching lands stay separate during the lesson.
-- The Jumpstart table shows the full hand in Sidebar and keeps the stand-in passing after a reload.
-
 ## [0.129.0] - 2026-12-18
 
 ### Added
@@ -1030,9 +992,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ooberguts/commander-table/commits/main
-[0.131.0]: https://github.com/ooberguts/commander-table/compare/959671c...HEAD
-[0.130.0]: https://github.com/ooberguts/commander-table/compare/c0812b6...959671c
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.129.0...HEAD
 [0.129.0]: https://github.com/ccall1212/commander-table/compare/v0.128.0...v0.129.0
 [0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0

@@ -1,5 +1,5 @@
-/* Learn and Jumpstart use the same modals, art service, icons, saved decks and
- * table as Commander. Load only when someone opens a learning feature. */
+/* Jumpstart uses the existing widgets and art service. Its table and saved
+ * decks live in the standalone Jumpstart page. */
 (function (root) {
   'use strict';
 
@@ -15,7 +15,7 @@
   const pairCode = packs => packs.map(p => p.id).join('+');
   const packColors = packs => [...'WUBRG'].filter(c => packs.some(p => p.colors.includes(c))).join('');
 
-  function create({ esc, store, colors, icon, gems, artById, cardImgById, startLearning, begin, ensurePackDeck, roomCodeFrom, setJumpHelp, restartLesson }) {
+  function create({ esc, store, colors, icon, gems, artById, cardImgById, startLearning, begin, ensurePackDeck, roomCodeFrom, jumpRoom, setJumpHelp, restartLesson }) {
     const { lessons, picks, starters } = CTJumpLessons;
     const skills = byId(lessons);
     const { terms, term, rich, colors: plans } = CTGlossary;
@@ -238,8 +238,8 @@
         if (busy || chosen.length !== 2) return;
         const rawRoom = joinRoom.value.trim();
         const targetRoom = /^[a-z0-9]{5}$/i.test(rawRoom) || /[?&#]join=/i.test(rawRoom) ? roomCodeFrom(rawRoom) : '';
-        if (role === 'client' && targetRoom.length !== 5) {
-          UI.toast('Enter the five-character room code or invite link from your host.', { kind: 'warn' });
+        if (role === 'client' && !jumpRoom(targetRoom)) {
+          UI.toast('Use a Jumpstart invite or a five-character code starting with the letter I.', { kind: 'warn' });
           joinRoom.focus(); return;
         }
         const current = selected(), mode = $(el, '#packTips').value;

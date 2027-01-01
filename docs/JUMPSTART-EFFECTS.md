@@ -1,6 +1,6 @@
 # How the Jumpstart table moves
 
-[Watch a duel in motion](screenshots/jumpstart-effects.webp) · [Try the table](GUIDE.md#play-against-the-computer)
+[Watch a duel in motion](screenshots/jumpstart-effects.webp) · [Try the table](JUMPSTART-GUIDE.md#play-against-the-computer)
 
 A beginner should be able to follow one play from payment to outcome. Try watching two lands light up, a creature enter, an attacker connect and both creatures break apart. The log and card explanations keep that information available after the motion ends.
 

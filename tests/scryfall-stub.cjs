@@ -12,7 +12,6 @@ async function installScryfallStub(ctx, counter = { lookups: 0 }) {
       const ids = JSON.parse(req.postData()).identifiers;
       return json({ object: 'list', not_found: [], data: ids.map(x => ({ id: 'id-' + x.name.replace(/\W/g, '_'), name: x.name,
         type_line: LANDS.test(x.name) ? (/^(Plains|Island|Swamp|Mountain|Forest)$/.test(x.name) ? 'Basic Land — ' + x.name : 'Land') : 'Creature — Test', cmc: LANDS.test(x.name) ? 0 : cmcOf(x.name),
-        ...(LANDS.test(x.name) ? {} : { mana_cost: '{' + cmcOf(x.name) + '}', power: '1', toughness: '1' }),
         oracle_text: '', colors: [], color_identity: [], image_uris: { normal: 'https://cards.scryfall.io/normal/x.jpg' } })) });
     }
     return json({ object: 'list', data: [], has_more: false, total_cards: 0 });

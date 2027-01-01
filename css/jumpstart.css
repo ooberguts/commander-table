@@ -479,3 +479,72 @@ article.jr-paper.duel-print {
 @media (max-width:400px) {
   .jr-paper .jr-row { flex-wrap:wrap; gap:5px; }
 }
+
+/* The standalone start screen is scoped to Jumpstart's lobby. */
+html #lobby.js-home {
+  background: linear-gradient(90deg, #060a13f5, #080e1ad9 26%, #080d1640 72%),
+              linear-gradient(0deg, #030811e6, transparent 26%, transparent 80%, #030811a6),
+              #080f17 url('../assets/backgrounds/knights-vigil.webp') center 40% / cover;
+  color: #f6edda;
+}
+.js-welcome {
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(16px, 4vh, 42px) clamp(22px, 6vw, 105px); gap: 24px;
+}
+.js-welcome header, .js-welcome footer, .js-player {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.js-welcome header { font: bold 20px var(--hub-serif, Georgia, serif); }
+.js-welcome header img { border-radius: 12px; }
+.js-welcome #prefsBtn {
+  margin-left: auto; background: #0a111cc4; font: 500 14px system-ui;
+  padding: 9px 14px; border: 1px solid #b296586e; color: #f6e5bc;
+}
+.js-welcome footer { justify-content: space-between; color: #c5c2bb; font-size: 13px; }
+.js-welcome footer a { color: #f1d188; text-decoration: none; }
+.js-welcome footer a:hover { text-decoration: underline; }
+.js-welcome-content { width: min(100%, 478px); }
+.js-welcome h1 {
+  margin: 10px 0 0; font: 600 clamp(60px, 8vw, 108px)/1.06 var(--hub-serif, Georgia, serif);
+  letter-spacing: -.045em; color: #ffebbc; text-shadow: 0 3px 21px #0a0806;
+}
+.js-welcome-content p { margin: 15px 0 26px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.5; }
+.js-suits { display: flex; gap: 10px; align-items: center; }
+.js-suits i {
+  width: 11px; height: 11px; background: currentColor; color: #fff1c3;
+  border-radius: 50%; box-shadow: inset -1px -2px 3px #0007, 0 0 9px currentColor;
+}
+.js-suits i:nth-child(2) { color: #60bdfa; }
+.js-suits i:nth-child(3) { color: #bc98dc; }
+.js-suits i:nth-child(4) { color: #ff8051; }
+.js-suits i:nth-child(5) { color: #67d991; }
+.js-suits::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #c69d52, transparent); }
+.js-paths { display: grid; gap: 11px; grid-template-columns: 1fr 1fr; max-width: 430px; }
+.js-welcome .js-paths > * {
+  display: grid; place-items: center; color: #f7e7c9; background: #121c2be8; border: 1px solid #aa8d56;
+  border-radius: 8px; font: 600 18px/1.2 var(--hub-serif, Georgia, serif); min-height: 54px;
+  text-decoration: none; text-align: center; padding: 9px 6px; white-space: normal;
+}
+.js-welcome #jumpBtn {
+  grid-column: 1 / -1; font-size: 23px; min-height: 62px; color: #291b04;
+  background: linear-gradient(#ffe39a,#d7a33d); border-color: #ffea99; box-shadow: 0 4px 18px #05070980;
+}
+.js-welcome .js-paths > :is(:hover,:focus-visible) { filter: brightness(1.16); border-color: #ffe18b; }
+.js-welcome .js-player { margin-top: 20px; color: #ded8ca; }
+.js-welcome #nameIn { background: #080e18b3; border-color: #ffffff36; width: min(60%, 190px); }
+.js-welcome #nameIn:focus { border-color: #f3d58c; }
+.js-welcome :is(#inviteBox,#resumeBox) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 14px;
+  max-width: 430px; background: #141a25ef; border: 1px solid #aa8d56; border-radius: 8px;
+}
+.js-welcome :is(#inviteBox,#resumeBox) b { width: 100%; color: #ffe39a; }
+.js-welcome #inviteJump { min-height: 40px; width: 100%; }
+@media (max-width: 640px) {
+  html #lobby.js-home { background-position: 65% center; }
+  .js-welcome { background: #0408134d; }
+  .js-welcome header { font-size: 16px; gap: 7px; }
+  .js-welcome header img { width: 34px; height: 34px; }
+  .js-welcome #prefsBtn { padding: 8px; font-size: 12px; }
+  .js-welcome .js-paths > * { font-size: 16px; }
+}

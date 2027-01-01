@@ -1,9 +1,9 @@
 /* Browser checks for definitions, combat practice and the three help settings.
- * Set CT_TEST_URL to index.html. All card lookups use local fixtures. */
+ * Set CT_TEST_URL to jumpstart.html. All card lookups use local fixtures. */
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { installScryfallStub } = require('./scryfall-stub.cjs');
+const { installScryfallStub } = require('./jumpstart-scryfall-stub.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CT_CHROMIUM || '/usr/bin/chromium', headless: true });
   try {
@@ -20,7 +20,7 @@ const { installScryfallStub } = require('./scryfall-stub.cjs');
       const el = document.querySelector('#jumpHint');
       return !el.hidden && el.innerText.includes(text);
     }, s);
-    await p.goto(process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html');
+    await p.goto(process.env.CT_TEST_URL?.replace(/index\.html(?=$|[?#])/,'jumpstart.html') || 'http://127.0.0.1:8107/jumpstart.html');
     await click('#jumpBtn');
     await p.locator('.js-colors [data-term="blue"]').hover();
     await p.waitForSelector('.js-definition[aria-label="Blue"]');

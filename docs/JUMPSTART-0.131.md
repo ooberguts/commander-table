@@ -1,6 +1,13 @@
 # Jumpstart 0.131.0 • What changed
 
-[Two-player setup](GUIDE.md#play-together) · [Computer duel](GUIDE.md#play-against-the-computer) · [Try this build](../TESTING.md) · [Balance report](JUMPSTART-BALANCE.md)
+[Two-player setup](JUMPSTART-GUIDE.md#play-together) · [Computer duel](JUMPSTART-GUIDE.md#play-against-the-computer) · [Try this build](../JUMPSTART-TESTING.md) · [Balance report](JUMPSTART-BALANCE.md)
+
+## Separate launch and saves
+
+- Open **jumpstart.html** for the lesson, pack picker and multiplayer. Choose **Play computer** there or open **duel.html** directly.
+- Jumpstart keeps its own player name, decks, table, preferences and recovery data. Existing computer duels still use their dedicated save keys.
+- Five-character Jumpstart room codes now start with the letter **I**. Both players should use this build.
+- [Check the proposed merge against the original game](JUMPSTART-ISOLATION.md).
 
 ## Cards and artwork
 
@@ -51,7 +58,7 @@ Each ability has its own illustrated icon and particles. Open **Jumpstart guide 
 - Open **duel.html** directly or bring two selected teaching packs and a help level over from **Play Jumpstart**. The game needs no account, server or installation.
 - Choose **Same as yours**, a suggested opponent or a surprise matchup. The ten teaching packs make 45 distinct decks of 40 cards. Both sides start at 20 life with a prepared opening hand.
 - **Guided moves** suggests a legal play. **Light hints** gives reminders. **Free play** leaves choices to you. Switch during the game.
-- The computer takes its turns, plays lands, pays costs, casts spells, chooses targets, attacks and blocks. Practice games simplify timing and responses. [Read the practice rules](GUIDE.md#play-against-the-computer).
+- The computer takes its turns, plays lands, pays costs, casts spells, chooses targets, attacks and blocks. Practice games simplify timing and responses. [Read the practice rules](JUMPSTART-GUIDE.md#play-against-the-computer).
 - Click or drag to play and block. Inspect legal actions, targets, available mana and a damage forecast. Guided blocking now considers lethal damage across multiple attackers.
 - Switch among Sidebar, Grid and Stage. Hide your hand, change the playmat or card backs and check the game log. Computer table preferences stay separate.
 - Undo up to 25 decisions in a session. Resume an unfinished game in the same browser when local storage is available. Play again with the same decks.

@@ -33,14 +33,11 @@ vm.runInContext(fs.readFileSync(path.join(root, 'js/targeting.js'), 'utf8'), con
 vm.runInContext(fs.readFileSync(path.join(root, 'js/mulligan.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/player-colors.js'), 'utf8'), context);
 let source = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-source = source.replace('window.CT = { S,', 'window.CT = { cleanTransferDeck, reconcileOpeningDeal, tableOp, cleanTable, cleanPrivateBoard, remapBoardReferences, publicView, savedRoomSession, saveNow, snapFor, authorizeClientMessage, seatKey, loadSession, resume, beginBoardTransfer, handleHostBoardTransfer, handleClientModeration, isModerator, pendingTransfer: () => pendingBoardTransfer, S,');
+source = source.replace('window.CT = { S,', 'window.CT = { reconcileOpeningDeal, tableOp, cleanTable, cleanPrivateBoard, remapBoardReferences, publicView, savedRoomSession, saveNow, snapFor, authorizeClientMessage, seatKey, loadSession, resume, beginBoardTransfer, handleHostBoardTransfer, handleClientModeration, isModerator, pendingTransfer: () => pendingBoardTransfer, S,');
 vm.runInContext(source, context);
 
 const CT = context.CT;
 const { S } = CT;
-const transferred = CT.cleanTransferDeck({ format: 'jumpstart', hidden: true, commanders: [], cards: [] });
-assert.equal(transferred.format, 'jumpstart', 'a board handoff keeps the 20-life format');
-assert.equal(transferred.hidden, true, 'a practice deck stays out of saved decks');
 S.pid = 'host'; S.role = 'host'; S.room = 'ABCDE'; S.me = { name: 'Host', zones: {} };
 S.table = { room: 'ABCDE', seats: ['host', 'mod', 'member', 'out'], order: ['host', 'mod', 'member', 'out'], active: 'host', turn: 1, turnSeq: 1, phase: 3, started: true, out: { out: true }, hostPid: 'host', mods: ['mod'], kicked: [], handoffs: {} };
 S.players = {
@@ -133,9 +130,8 @@ CT.handleHostBoardTransfer({ t: 'board-captured', id: handoff.id, me: { ...raw, 
 assert.equal(CT.pendingTransfer(), null, 'invalid source data aborts instead of transferring');
 assert.deepEqual(clone(S.table.handoffs), {}, 'invalid private data never changes table ownership');
 
-// The earlier host capture can be saved in this same millisecond. Give
-// the new client a distinct timestamp so the test does not depend on CPU speed.
-const session = { v: 2, at: Date.now() + 1, role: 'client', room: 'ABCDE', me: { name: 'Saved', zones: { hand: [{ iid: 'hidden' }] } } };
+// The recovery selector only returns a fresh saved session for this room.
+const session = { v: 2, at: Date.now(), role: 'client', room: 'ABCDE', me: { name: 'Saved', zones: { hand: [{ iid: 'hidden' }] } } };
 storage.setItem('ct.sess.savedpid', JSON.stringify(session));
 storage.setItem('ct.sess.otherroom', JSON.stringify({ ...session, room: 'ZZZZZ' }));
 assert.equal(CT.savedRoomSession('ABCDE').pid, 'savedpid');

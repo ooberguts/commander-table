@@ -13,12 +13,12 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
  for(const viewport of [{width:1366,height:768},{width:1920,height:1080}]){
  const p=await b.newPage({viewport,reducedMotion:'no-preference'});players.push(p);p.setDefaultTimeout(13500);
  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
- await p.addInitScript(()=>localStorage.setItem('ct.entryAuto',JSON.stringify({autoDraw:false,autoUntap:false,skip:true})));
+ await p.addInitScript(()=>localStorage.setItem('jumpstart.ct.entryAuto',JSON.stringify({autoDraw:false,autoUntap:false,skip:true})));
  }
  const [h,g]=players;
  for(const [i,p] of players.entries()){
  const click=s=>p.locator(s).first().click();
- await p.goto((process.env.CT_TEST_URL || require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../index.html')).href)+'?net=relay'+(i?'&join='+await h.evaluate(()=>CT.S.room):''));
+ await p.goto((process.env.CT_TEST_URL?.replace(/index\.html(?=$|[?#])/,'jumpstart.html') || require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../jumpstart.html')).href)+'?net=relay'+(i?'&join='+await h.evaluate(()=>CT.S.room):''));
  await click(i?'#inviteJump':'#jumpBtn');
  await p.fill('#packCode',i?'learn_stampede+learn_wings':'learn_duelists+learn_venom');await click('#packCodeUse');
  console.log(i,await p.locator('#packTips').inputValue(),await p.locator('#packSummary').textContent());

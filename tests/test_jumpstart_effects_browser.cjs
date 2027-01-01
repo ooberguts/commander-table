@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const {installScryfallStub}=require('./scryfall-stub.cjs');
+const {installScryfallStub}=require('./jumpstart-scryfall-stub.cjs');
 const file=name=>pathToFileURL(path.resolve(__dirname,'..',name+'.html')).href;
 const overlay='.js-shatter,.js-fx-surface,.jf-card,.jf-flight,.jf-result';
 (async()=>{
@@ -90,7 +90,7 @@ const overlay='.js-shatter,.js-fx-surface,.jf-card,.jf-flight,.jf-result';
     table.setDefaultTimeout(10000);
     await installScryfallStub(table.context());
     await table.route('https://cards.scryfall.io/**',r=>r.abort());
-    await table.goto(process.env.CT_TEST_URL || file('index'));
+    await table.goto(process.env.CT_TEST_URL?.replace(/index\.html(?=$|[?#])/,'jumpstart.html') || file('jumpstart'));
     assert.equal(await table.evaluate(()=>!!window.CTJumpFX),false);
     await table.click('#jumpBtn');
     await table.click('#packMatch'); await table.click('[data-pair="0"]');
