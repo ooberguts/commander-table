@@ -467,7 +467,11 @@
               <h3>How will you block?</h3><p>${scenario.attacker} is attacking you. The first number is ${term('power', 'power')}, the damage it deals. The second is ${term('toughness', 'toughness')}, the damage it takes to destroy it.</p>
               <p>Choose a blocker. The attacker will deal as much damage to you as possible. No other effects apply.</p>
               <div class="js-choices">${scenario.blocks.map((choice, i) => `<button data-block="${i}">${choice}</button>`).join('')}</div>
-              <div class="js-result js-frame" role="status"><b>20 life</b><span>Try different blocks to compare the results.</span></div>
+              <div class="js-result js-frame" role="status">
+                <div class="js-demo-lane"><div class="js-demo-unit">${icon(scenario.id)} ${scenario.pt}</div>
+                  <div class="js-demo-block">Choose a block</div><b>20 life</b></div>
+                <span>Try different blocks to compare the results.</span>
+              </div>
               <small>Each example starts at 20 life and leaves your table unchanged.</small>
             </div></div>`;
         };
@@ -478,7 +482,12 @@
           if (b?.dataset.block != null) {
             const [damage, why] = scenario.results[Number(b.dataset.block)];
             el.querySelectorAll('[data-block]').forEach(btn => btn.setAttribute('aria-pressed', b === btn));
-            $(el, '.js-result').innerHTML = `<b>20 → ${20 - damage} life</b><span>${rich(why)}</span>`;
+            const lane=$(el,'.js-battle');
+            const blocked=Number(b.dataset.block)<2 && (scenario.id!=='flying' || !damage);
+            $(lane,'.js-demo-block').textContent=blocked ? b.textContent : 'Unblocked';
+            $(lane,'.js-result b').textContent=`20 → ${20 - damage} life`;
+            $(lane,'.js-result > span').innerHTML=rich(why);
+            window.CTJumpFX?.practice(lane,scenario.id,blocked,damage);
           }
         };
       }

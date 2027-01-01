@@ -158,9 +158,10 @@
     });
     scene.play();
   }
-  function depart(scene,p,event,seat,delay,index) {
+  function depart(scene,p,event,seat,delay,index,flights) {
     if (!p) return;
     const hold=ghost(scene,p);
+    for (const start of flights || []) hideInFlight(scene,hold,start);
     hold.style.visibility='hidden';
     scene.animate(hold,[{visibility:'visible'},{visibility:'visible'}],0,delay+5);
     if (event.zone==='graveyard') {
@@ -181,6 +182,9 @@
       {opacity:0,transform:`translate(${dest.x-p.x}px,${dest.y-p.y}px) scale(.23) rotate(${exile?180:8}deg)`}],
       delay,415,'ease-in','both');
     scene.arc(p,dest,exile?'B':'U',delay+30,350);
+  }
+  function hideInFlight(scene,el,start) {
+    scene.animate(el,[{opacity:0},{opacity:0}],start,fx.flightTime+fx.returnTime);
   }
   function lunge(scene,p,q,delay) {
     if (!p || !q) return;
@@ -211,9 +215,25 @@
       if (!winner && !scene.quick) scene.bloom({x:p.x,y:p.y-40},'W',delay+320,108,'dust');
     }
   }
+  // Keep the committed total available to the controls and assistive tech.
+  // Cover just the digits until impact. Cancelling the scene reveals them.
+  function holdTotal(scene,box,total,until) {
+    if (!box || !until) return;
+    const digits=$('.lifeN',box.el), r=point(digits);
+    if (!r) return;
+    const old=scene.mount(document.createElement('b')), look=getComputedStyle(digits);
+    old.className='jf-previous-life';
+    old.textContent=total;
+    Object.assign(old.style,{position:'fixed',left:r.x+'px',top:r.y+'px',translate:'-50% -50%',
+      zIndex:25,font:look.font,color:look.color,visibility:'hidden'});
+    scene.animate(old,[{visibility:'visible'},{visibility:'visible'}],0,until);
+    scene.animate(digits,[{opacity:0},{opacity:0}],0,until);
+  }
   function resolve(before,events,action,winner) {
-    if (events.some(e=>e.type==='hit')) cue('hit',speed==='off'?0:speed==='quick'?120:220);
-    else if (events.some(e=>e.type==='creature'||e.type==='spell')) cue('cast');
+    const hits=events.filter(e=>e.type==='hit');
+    if (hits.length) {
+      if (!before) cue('hit');
+    } else if (events.some(e=>e.type==='creature'||e.type==='spell')) cue('cast');
     else if (events.length || action.kind!=='next') cue('tap');
     else cue('paper');
     if (!before) return;
@@ -223,30 +243,58 @@
     const spot=id=>id<0?after.seats[-id-1]?.life:now(id) || prior(id);
     let castAt=0, clashAt=0, last=0, broken=0;
     const hitTimes=new Map(), impacts=new Map(), launched=new Set();
-    const early=events.some(e=>e.step==='first');
+    const flights=new Map(), lastBlock=new Map();
+    const airborne=new Set(hits.filter(h=>h.flying).map(h=>h.id+':'+h.step));
+    const first=hits.filter(h=>h.step==='first');
+    const contact=step=>hits.some(h=>h.step===step && h.flying)?fx.flightTime:244;
+    const firstDuration=first.length ? contact('first')+Math.max(
+      first.some(h=>h.trample)?fx.spillTime:0,first.some(h=>h.flying)?fx.returnTime:215) : 0;
+    let firstHit=Infinity;
     for (const event of events) {
       const {id,target,color,owner,type}=event;
       if (type==='leave') {
         const p=prior(id), q=now(id);
         const at=(hitTimes.get(id) ?? last)+50;
         if (event.zone==='hand' && q) moveCard(scene,p,q,at);
-        else depart(scene,p,event,after.seats[owner],at,event.zone==='graveyard'?broken++:0);
+        else depart(scene,p,event,after.seats[owner],at,event.zone==='graveyard'?broken++:0,flights.get(id));
         continue;
       }
       if (type==='hit') {
-        const combat=event.step!=='spell';
-        const at=combat ? clashAt+244+(early && event.step==='normal'?245:0) : last;
+        const combat=event.step!=='spell', strike=id+':'+event.step;
+        const start=clashAt+(event.step==='normal'?firstDuration:0);
+        const contactAt=combat ? start+contact(event.step) : last;
         const source=prior(id) || now(id), victim=prior(target) || spot(target);
-        if (combat && source?.attacking && !launched.has(id+event.step)) {
-          launched.add(id+event.step);
-          lunge(scene,source,victim,at-244);
+        let at=contactAt;
+        if (combat && source?.attacking && victim && !launched.has(strike)) {
+          launched.add(strike);
+          if (event.flying) {
+            fx.soar(scene,ghost(scene,source),source,victim,start);
+            if (!flights.has(id)) flights.set(id,[]);
+            flights.get(id).push(start);
+            hideInFlight(scene,now(id)?.el,start);
+          } else if (!event.trample) lunge(scene,source,victim,contactAt-244);
         }
+        // Route excess through the last blocker actually assigned damage in
+        // this step. A removed blocker has no position to hit a second time.
+        if (combat && target>0 && victim) lastBlock.set(strike,victim);
+        if (event.trample && victim) {
+          const defender=-target-1;
+          const origin=lastBlock.get(strike) || source || before.seats[1-defender].units;
+          if (origin) {
+            fx.trample(scene,origin,victim,event.amount,contactAt);
+            at+=fx.spillTime;
+          }
+        }
+        if (airborne.has(target+':'+event.step)) at+=fx.returnTime;
         if (victim) {
-          const key=target+':'+event.step;
-          const amount=event.amount+(impacts.get(key)?.amount || 0);
-          impacts.set(key,{p:victim,amount,at,life:target<0});
+          const key=target+':'+event.step+':'+at;
+          const other=impacts.get(key);
+          const amount=event.amount+(other?.amount || 0);
+          impacts.set(key,{p:victim,amount,at,life:target<0,venom:event.deathtouch || other?.venom});
         }
-        hitTimes.set(target,at); last=Math.max(last,at);
+        firstHit=Math.min(firstHit,contactAt);
+        hitTimes.set(target,Math.max(hitTimes.get(target) || 0,at));
+        last=Math.max(last,at);
         continue;
       }
       const board=after.seats[owner], source=prior(id) || board.hand;
@@ -268,12 +316,14 @@
         scene.bloom(focus,color,at-20,76);
         scene.pulse(focus,color,at);
       }
-      last=at; clashAt=Math.min(430,at); castAt=Math.min(460,castAt+165);
+      last=Math.max(last,at); clashAt=Math.min(430,at); castAt=Math.min(460,castAt+165);
     }
-    for (const {p,at,amount,life} of impacts.values()) {
-      scene.bloom(p,'R',at,Math.min(96,38+amount*7),'strike');
+    if (hits.length) cue('hit',firstHit*scene.rate);
+    for (const {p,at,amount,life,venom} of impacts.values()) {
+      if (venom) fx.venom(scene,p,at);
+      else scene.bloom(p,'R',at,Math.min(96,38+amount*7),'strike');
       if (!life) scene.number(p,-amount,at+25);
-      scene.pulse(p,'R',at);
+      scene.pulse(p,venom?'G':'R',at);
     }
     let drawIndex=0;
     for (const [id,p] of after.cards) {
@@ -302,6 +352,7 @@
     for (const [i,seat] of after.seats.entries()) {
       const diff=seat.total-before.seats[i].total, at=hitTimes.get(-i-1) ?? last;
       if (!diff) continue;
+      if (hitTimes.has(-i-1)) holdTotal(scene,seat.life,before.seats[i].total,at);
       scene.number(seat.life,diff,at,true);
       scene.pulse(seat.life,diff>0?'heal':'R',at);
       if (diff>0) { scene.bloom(seat.life,'heal',at,41,'ready'); cue('heal',at*scene.rate); }

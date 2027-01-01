@@ -362,3 +362,38 @@ body:not(.view-stage) #game.jump-table #table:not(.grid-mine) #myRow:not(.ct-han
   48% { transform:rotate(6deg) scale(1.08); }
   75% { transform:rotate(-3deg); }
 }
+
+/* Combat overlays are inert and share the same clock as the card motion. */
+.js-soaring { box-shadow:0 0 16px #64dbffe0,0 12px 29px #12437eaa !important; }
+.js-plume {
+  position:absolute; left:50%; top:48%; width:103%; height:70%; transform-origin:0 50%;
+  pointer-events:none; filter:drop-shadow(0 0 5px #38bfff) drop-shadow(0 0 13px #0095ff9c);
+}
+.js-plume svg { position:absolute; width:100%; height:100%; left:28%; top:-30%; overflow:visible; }
+.js-plume path { fill:#0d5687cc; stroke:#aff8ff; stroke-width:1.7; stroke-linejoin:round; }
+.js-plume path:nth-child(2) { fill:#8bebffed; stroke:#e4fdff; }
+.js-plume path:last-child { fill:none; stroke:#fff5bc; stroke-width:2.4; }
+.js-venom,.js-surplus { position:fixed; z-index:31; pointer-events:none; }
+.js-venom { z-index:34; translate:-50% -33%; filter:drop-shadow(0 1px 2px #0a2900) drop-shadow(0 0 9px #83ff0b); }
+.js-venom svg { display:block; width:100%; }
+.js-surplus {
+  top:0; left:0; z-index:33; padding:4px 12px; color:#fff3cd;
+  font:700 17px/1.16 var(--hub-serif,Georgia,serif); white-space:pre;
+  background:linear-gradient(#812d0d,#341507); border:2px solid #ffbc58;
+  border-radius:20px; box-shadow:0 0 12px #ff811c,0 2px 5px #000;
+}
+.js-demo-lane { display:flex; gap:8px; justify-content:space-between; align-items:center; }
+.js-demo-unit,.js-demo-block {
+  padding:8px; border-radius:9px; background:#161c2a; color:#fff0c8;
+  border:1px solid #b99955; font:bold 16px/1.2 var(--hub-serif,Georgia,serif); text-align:center;
+}
+.js-demo-unit { display:flex; flex-direction:column; align-items:center; min-width:53px; gap:4px; }
+.js-demo-unit svg.glyph { width:24px; height:24px; fill:currentColor; color:#f6d289; }
+.js-demo-block { border-style:dashed; font-size:14px; }
+.js-demo-lane b { text-align:right; }
+.js-demo-ghost,.duel .jf-card.js-soaring { position:fixed; z-index:33; }
+@media (max-width:560px) {
+  .js-demo-lane { gap:4px; }
+  .js-demo-lane b { font-size:16px; }
+  .js-demo-block { padding:6px 3px; font-size:12px; }
+}

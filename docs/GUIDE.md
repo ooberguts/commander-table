@@ -29,6 +29,12 @@ On the full Jumpstart table, the ability markers beside creatures use the same c
 
 The deck deals the opening hand. When you cast, trails show which lands paid for the spell. An attacker pulls back and lunges at its target. Damage appears in bursts, and the life badge shows the total change. When a creature dies, its face cracks into pieces. A creature that returns to hand or goes into exile stays intact.
 
+[Watch a flying attack, a Deathtouch trade and Trample damage](screenshots/jumpstart-combat-motion.webp).
+
+- **Flying** carries the attacker across the table. A creature with Reach or Flying can still block it.
+- **Deathtouch** marks the creature that took damage with a green splash and skull. A blocker can deal Deathtouch damage too. The splash gives players no poison counters.
+- **Trample** sends the excess damage past the blocker. A 4/4 Rhino blocked by a 1/1 can send 3 through. Follow the amber arrows to the life total. An unblocked Rhino deals all 4 directly.
+
 Open **☰ → Animation speed** for **Full**, **Quick** or **Off**. Turn on **Sound effects** there for paper, impact and shattering sounds. Sound starts off. These settings apply to computer duels. You can still play or undo while effects are running. A device request for reduced motion takes priority.
 
 On the full Jumpstart table, animation follows your existing display preferences. A visible card breaks when players move it from the battlefield to the graveyard. Players still resolve the rules themselves. [See examples and the design review](JUMPSTART-EFFECTS.md).

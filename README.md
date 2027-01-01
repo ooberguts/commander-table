@@ -8,6 +8,12 @@ Play Jumpstart against the computer on your own device or learn Magic with a fri
 
 ## Jumpstart in motion
 
+Watch **Wind Drake** fly past a ground creature, **Midnight Assassin** meet a blocker with Reach, and **Stampeding Rhino** push 3 damage through a 1/1. The green splash shows Deathtouch. The amber trail carries Trample damage to the player.
+
+[![Three combat examples from the Jumpstart computer duel](docs/screenshots/jumpstart-combat-motion.webp)](docs/screenshots/jumpstart-combat-motion.webp)
+
+These effects play when the computer duel resolves damage. On the manual table, open **Jumpstart guide → Try combat** to replay the three abilities with different blockers.
+
 Follow a spell from the lands that paid for it to the battlefield. Watch two creatures trade damage and shatter. Open **☰** during a computer duel to choose **Full**, **Quick** or **Off** and enable optional sound effects.
 
 [![Seven seconds of the opening deal, mana trails, creature casts and two cards shattering after a block](docs/screenshots/jumpstart-effects.webp)](docs/screenshots/jumpstart-effects.webp)

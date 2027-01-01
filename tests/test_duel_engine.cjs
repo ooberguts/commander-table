@@ -180,6 +180,16 @@ for (const [name,zone] of [['Reave Soul','graveyard'],["Ob Nixilis's Cruelty",'e
   play(s, 'Divine Arrow', ground);
   assert.equal(s.attackers.length, 0);
 }
+{
+  const s=field(), flyer=creature(s,1,'Midnight Assassin'), guard=creature(s,0,'Wind Drake');
+  block(s,flyer); use(s,'block',guard.id,flyer.id); advance(s);
+  const events=[], plain=JSON.parse(JSON.stringify(s));
+  D.act(s,valid(s,'next'),()=>.5,events);
+  D.act(plain,valid(plain,'next'),()=>.5);
+  assert.deepEqual(s,plain,'effects cannot change simultaneous combat damage or the next turn');
+  assert.deepEqual(events.filter(e=>e.type==='hit').map(e=>[e.id,e.flying,e.deathtouch]),
+    [[flyer.id,true,true],[guard.id,false,false]],'only the attacking flyer travels');
+}
 for (const [name, expected] of [['Wildwood Patrol', 16], ['Centaur Courser', 20]]) {
   const s = field(), a = creature(s, 0, name), b = creature(s, 1, 'Centaur Courser');
   s.players[1].life = 20;
@@ -192,7 +202,12 @@ for (const [name, expected] of [['Wildwood Patrol', 16], ['Centaur Courser', 20]
 {
   const s = field(), a = creature(s, 0, 'Stampeding Rhino');
   creature(s, 1, 'Typhoid Rats');
-  attack(s); advance(s);
+  attack(s);
+  const events=[];
+  D.act(s,valid(s,'next'),rng,events);
+  const hits=events.filter(e=>e.type==='hit');
+  assert.deepEqual(hits.map(e=>[e.amount,e.deathtouch,e.trample]),
+    [[1,false,false],[1,true,false],[3,false,true]],'only the blocker deals deathtouch, only the excess tramples');
   assert.equal(s.players[1].life, 17, 'three trample damage after lethal assignment');
   assert.ok(s.players[0].graveyard.some(c => c.id === a.id));
 }
@@ -258,7 +273,10 @@ for (const [name, expected] of [['Wildwood Patrol', 16], ['Centaur Courser', 20]
 {
   const s = field(), ace = creature(s, 0, 'Fencing Ace');
   creature(s, 1, 'Willow Elf');
-  attack(s); play(s, 'Brute Strength', ace); advance(s);
+  attack(s); play(s, 'Brute Strength', ace);
+  const events=[];
+  D.act(s,valid(s,'next'),rng,events);
+  assert.deepEqual(events.filter(e=>e.trample).map(e=>[e.step,e.amount]),[['first',3],['normal',4]]);
   assert.equal(s.players[1].life, 13, 'three excess damage then four from double strike with trample');
 }
 {

@@ -7,7 +7,7 @@ const { installScryfallStub } = require('./scryfall-stub.cjs');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CT_CHROMIUM || '/usr/bin/chromium', headless: true });
   try {
-    const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+    const p = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion:'no-preference' });
     const errors = [];
     p.setDefaultTimeout(9000);
     p.on('pageerror', e => errors.push(e.message));
@@ -48,15 +48,28 @@ const { installScryfallStub } = require('./scryfall-stub.cjs');
     await click('[data-answer="1"]'); await p.waitForSelector('.js-quiz .correct');
     assert.match(await p.locator('.js-progress').innerText(), /1 of 10/);
     await click('[data-pane="combat"]');
+    await p.waitForFunction(()=>!!window.CTJumpFX);
+    const practiceEffects='.js-soaring,.js-venom,.js-surplus';
     for (const [id, totals] of Object.entries({ flying: [16,20,16], deathtouch: [20,20,18], trample: [16,19,14] })) {
       await click('[data-case="' + id + '"]');
       for (const [i, life] of totals.entries()) {
         await click('[data-block="' + i + '"]');
         assert.equal(await p.locator('.js-result b').innerText(), '20 → ' + life + ' life');
+        assert.equal(await p.locator('.js-soaring').count(), Number(id==='flying'));
+        assert.equal(await p.locator('.js-venom').count(), Number(id==='deathtouch' && i<2));
+        if (id==='trample' && i<2) assert.equal(await p.locator('.js-surplus').textContent(), 'Trample −'+(20-life));
+        else assert.equal(await p.locator('.js-surplus').count(),0);
       }
     }
+    await p.emulateMedia({reducedMotion:'reduce'});
+    await click('[data-block="0"]');
+    assert.equal(await p.locator(practiceEffects).count(),0);
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await click('[data-block="0"]');
+    assert.equal(await p.locator('.js-surplus').count(),1);
     assert.equal(await p.evaluate(() => CT.S.me.life), 20);
     await click('[data-pane="words"]');
+    await p.waitForSelector(practiceEffects,{state:'detached'});
     await p.fill('.js-words input', 'landfall');
     assert.ok(await p.locator('.js-vocab [data-term="landfall"]').isVisible());
     await option('tableHelp', 'free');

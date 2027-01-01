@@ -25,6 +25,9 @@ This comparison uses the studios’ design notes and product documentation. The 
 | Entering play | White uses gold rays, blue uses curls, black uses violet thorns, red uses sparks and green uses leaves. The letters and rules text remain visible cues. |
 | Creature abilities | [Wings flap and a skull glows](screenshots/jumpstart-abilities.webp) when a creature with the corresponding ability enters a duel, attacks or blocks. A newly granted ability also lights up. Hover or tap a badge to explore its rule. |
 | Combat | The attacking card draws back, then lunges. A numbered burst marks damage. First strike and regular damage have separate beats. A life badge shows the net change to that player’s total. |
+| Flying | The card lifts off, banks toward the first creature it hits or the defending player, then returns. Two blue wings, a moving shadow and feather trails trace its path. |
+| Deathtouch | A green splash and skull appear on a creature that takes damage from the attacker or blocker with Deathtouch. The effect never adds poison counters. |
+| Trample | The last blocker assigned damage is the starting point for the amber trail. Its label shows the excess for that strike. If every blocker has left, the trail starts at the attacker. |
 | A creature dies | Bright cracks split its face into irregular pieces. Each piece keeps its portion of the art and type, turns in depth and falls away. A surviving creature waits before moving into the empty space. |
 | A creature changes zones | Exile moves the intact card to the exile pile. Returning a card to hand keeps it whole. Check the log for the precise cause of a move. |
 | End of game | A short result banner clears on its own. The outcome and rematch button stay on the table. |
@@ -32,6 +35,10 @@ This comparison uses the studios’ design notes and product documentation. The 
 ### Motion, sound and scope
 
 Open **☰ → Animation speed** during a computer duel. **Full** gives a draw about 445 ms and a play about 395 ms. **Quick** uses 56% of the playback time with fewer particles. **Off** skips the action effects. A device request for reduced motion takes precedence. **Sound effects** is a separate opt-in switch that uses locally synthesized effects for paper, impact and breaking. There is no music or external audio download.
+
+[See the three combat effects together](screenshots/jumpstart-combat-motion.webp). The combat engine records these cues as it assigns damage. This preserves temporary abilities and separate damage steps even when creatures die or the turn ends. The visible life total changes at impact. Undo interrupts the animation immediately.
+
+On the manual table, **Jumpstart guide → Try combat** replays the effects for each choice of blocker. The practice strip starts at 20 life each time. The table leaves real combat assignments to the players.
 
 The manual Jumpstart table already animates drawing. It adds cues for visible arrivals, tapping and life changes, and checks the public graveyard before breaking a visible battlefield card. Because players move cards by hand, this table can identify a graveyard move but cannot distinguish destruction from sacrifice. Face-down cards stay private. Missing targets, cards outside the view and large groups may receive simpler effects or none. Commander gameplay, shared animation preferences and network messages are unchanged.
 

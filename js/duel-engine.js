@@ -213,10 +213,16 @@
   }
   // Optional visual cues describe resolved public actions. Keep them out of
   // snapshots, undo, forecasts and the random stream used to play a game.
-  function deal(s, source, target, amount, effects, step) {
+  function deal(s, source, target, amount, effects, step, attacker) {
     if (amount <= 0) return;
-    effects?.push({ type:'hit', id:source.id, target:typeof target === 'number' ? -1-target : target.id, amount, step });
-    if (typeof target === 'number') {
+    // Record what actually connected, before death, cleanup or a bot turn
+    // removes a blocker or clears a temporary ability. A flying blocker stays put.
+    const player = typeof target === 'number';
+    effects?.push({ type:'hit', id:source.id, target:player ? -1-target : target.id, amount, step,
+      flying: !!attacker && has(attacker,'flying'),
+      deathtouch: !player && has(def(source),'deathtouch'),
+      trample: player && !!attacker && has(attacker,'trample') && s.blocked.includes(source.id) });
+    if (player) {
       s.players[target].life -= amount;
       note(s, source.name + ' deals ' + amount + ' to ' + (target ? 'the computer.' : 'you.'));
     } else {
@@ -360,11 +366,11 @@
           const guard = stats(s, b);
           const lethal = has(st, 'deathtouch') ? 1 : guard.t - (b.damage || 0);
           const amount = !trample && i === blockers.length - 1 ? left : Math.min(left, lethal);
-          deal(s, a, b, amount, effects, early ? 'first' : 'normal');
+          deal(s, a, b, amount, effects, early ? 'first' : 'normal', st);
           left -= amount;
           if (strikes(guard, early)) deal(s, b, a, guard.p, effects, early ? 'first' : 'normal');
         });
-        if (!s.blocked.includes(a.id) || trample) deal(s, a, 1 - s.active, left, effects, early ? 'first' : 'normal');
+        if (!s.blocked.includes(a.id) || trample) deal(s, a, 1 - s.active, left, effects, early ? 'first' : 'normal', st);
       }
       sweep(s, effects);
       if (s.winner !== null) return;

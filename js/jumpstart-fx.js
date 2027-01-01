@@ -12,9 +12,12 @@
   const colors = { W:'#ffda78', U:'#4ddfff', B:'#be80ff', R:'#ff6836', G:'#69ee9c', gold:'#ffbc51', heal:'#72ffc1' };
   const tint = key => colors[key] || colors.W;
   let current, speed = 'full';
-  function enabled() {
-    return !document.hidden && !media.matches && !!Element.prototype.animate &&
-      (duel ? speed !== 'off' : $('#game.jump-table:not(.hidden)') && !window.CTPrefs?.motionReduced());
+  function enabled(battle) {
+    if (document.hidden || media.matches || !Element.prototype.animate) return false;
+    if (duel) return speed !== 'off';
+    if (window.CTPrefs?.motionReduced()) return false;
+    if (battle) return battle.isConnected && battle.matches('.jump-window .js-battle');
+    return !!$('#game.jump-table:not(.hidden)');
   }
   function cancel() {
     current?.stop();
@@ -155,9 +158,180 @@
     scene.bloom(p,'gold',delay+124,Math.min(84,w*.68),'dust');
   }
 
-  function begin() {
+  // All three effects use screen-space points. The duel and the isolated
+  // practice examples supply their own card, destination and resolved damage.
+  const flightTime=560, returnTime=340, spillTime=530;
+  function soar(scene,card,p,q,start) {
+    const width=p.width, dx=q.x-p.x, dy=q.y-p.y, length=Math.max(1,Math.hypot(dx,dy));
+    const travel=Math.max(.55,1-Math.min(width*1.12,width*.65+Math.max(q.w,q.h)*.5)/length);
+    const height=Math.min(142,length*.23,p.y*.5,q.y*.5);
+    const lift=t=>sin(Math.PI*t);
+    const path=t=>[dx*t*travel,dy*t*travel-height*lift(t)];
+    const ms=flightTime+returnTime;
+    const pose=(progress,bank)=>{
+      const [x,y]=path(progress), up=lift(progress);
+      const roll=(p.used?90:0)*(1-Math.min(1,progress*4))+bank*up*10;
+      return `translate(${x}px,${y}px) perspective(850px) translateZ(${up*132}px) rotateZ(${roll}deg) rotateX(${up*18}deg) rotateY(${-bank*up*14}deg)`;
+    };
+    card.classList.remove('used');
+    card.classList.add('js-soaring');
+    card.style.visibility='hidden';
+    const frames=[];
+    const progressAt=t=>{
+      if (t<flightTime) { const u=t/flightTime; return u*u*(2-u); }
+      const u=(t-flightTime)/returnTime;
+      return 1-u*u*(3-2*u);
+    };
+    for(let i=0;i<=30;i++) {
+      const offset=i/30, t=offset*ms, outbound=t<flightTime;
+      const progress=progressAt(t);
+      frames.push({transform:pose(progress,(dx>=0?1:-1)*(outbound?1:-1)),offset});
+    }
+    const [endX,endY]=path(1);
+    scene.arc({x:p.x+endX,y:p.y+endY},q,'U',start+flightTime-85,120,.35);
+    scene.animate(card,frames,start,ms);
+    scene.animate(card,[{visibility:'visible'},{visibility:'visible'}],start,ms);
+    for (const side of [-1,1]) {
+      const wing=document.createElement('span');
+      wing.className='js-plume';
+      wing.innerHTML=`<svg viewBox="0 0 108 102" aria-hidden="true">
+        <path d="M0 84 Q-1 43 39 31 Q86 17 105 2 Q98 30 72 44 L96 34 Q91 54 60 65 L79 60 Q66 79 41 81 L54 82 Q29 99 0 94Z"/>
+        <path d="M5 74 Q13 48 41 39 Q85 24 99 11 Q81 41 45 48 Q26 53 5 74Z
+          M8 79 Q25 56 49 52 L86 42 Q65 61 41 64 Q18 69 8 79Z
+          M9 84 Q33 67 67 66 Q46 79 9 84Z M9 89 L44 83 Q31 92 9 89Z"/>
+        <path d="M2 89 Q10 46 46 37 Q77 28 98 11 M3 90 Q29 70 58 68 M8 76 L21 78 11 86Z"/>
+      </svg>`;
+      card.prepend(wing);
+      scene.animate(wing,Array.from({length:13},(_,i)=>{
+        const t=i/12, flap=sin(t*tau*2.5), spread=.35+.65*sin(Math.PI*t)**.42;
+        return {transform:`scaleX(${side}) rotate(${13*flap}deg) scale(${spread},${spread*(.84+flap*.24)})`,
+          opacity:Math.min(1,t*6,(1-t)*6)};
+      }),start,ms);
+    }
+    // The moving shadow stays at table level while the card rises. Two
+    // slipstreams and a few drifting feathers follow the tips of the wings.
+    scene.paint(start,ms,(c,t)=>{
+      const u=t*ms/flightTime;
+      const travelTo=progressAt(t*ms);
+      const [x,y]=path(travelTo);
+      c.translate(p.x,p.y);
+      c.save(); c.translate(x,y+height*lift(travelTo)); c.scale(1,.32);
+      c.fillStyle='#0007'; c.filter='blur(9px)'; c.beginPath(); c.arc(0,0,width*.67,0,tau); c.fill(); c.restore();
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=clamp(1-(u-1)*3);
+      for(const side of [-1,1]){
+        c.beginPath(); c.lineWidth=2; c.strokeStyle='#7ae4ff'; c.shadowColor='#009fff'; c.shadowBlur=9;
+        for(let j=0;j<=24;j++) {
+          const s=Math.max(0,Math.min(1,u)-.6+j*.025);
+          const [a,b]=path(s*s*(2-s)), off=side*width*(.27+.26*sin(s*9));
+          c.lineTo(a+dy/length*off,b-dx/length*off);
+        }
+        c.stroke(); c.shadowBlur=0;
+      }
+      for(let i=0;i<(scene.quick?6:13);i++) {
+        const f=i/15, age=u-f;
+        if (age<0 || age>1) continue;
+        const [a,b]=path(f*f*(2-f));
+        c.save(); c.translate(a+cos(i*7)*width*.7,b+sin(i*3)*42+age*56);
+        c.rotate(i*17+age*3); c.globalAlpha=(1-age)*.85;
+        c.fillStyle=i%2?'#9deaff':'#fffef2';
+        c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(-5,-8,3,-16);
+        c.quadraticCurveTo(7,-5,0,0); c.fill(); c.restore();
+      }
+    });
+  }
+
+  function venom(scene,p,at) {
+    const size=Math.min(58,Math.max(30,p.w*.56));
+    const skull=scene.mount(document.createElement('div'));
+    skull.className='js-venom';
+    skull.style.cssText+=`;left:${p.x}px;top:${p.y}px;width:${size*1.22}px`;
+    skull.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M19 47 9 43 12 34C-6 2 70 2 52 34L55 43 45 47 41 60 36 51 32 58 28 51 23 60Z" fill="#bcff50" stroke="#edffad" stroke-width="2"/>
+      <path d="M15 25 29 32C25 44 11 39 15 25 M49 25 35 32C39 44 53 39 49 25 M32 36 27 45 37 45Z" fill="#173416"/>
+    </svg>`;
+    scene.animate(skull,[{opacity:0,scale:'.24'},{opacity:1,scale:'1.13',offset:.22},
+      {opacity:1,scale:'.94',offset:.45},{opacity:0,scale:'1.16',transform:'translateY(-30px)'}],at,790,'ease-out','both');
+    scene.paint(at,870,(c,t)=>{
+      const r=size*(.32+ease(t)*.85);
+      c.translate(p.x,p.y);
+      c.fillStyle='#61d600'; c.strokeStyle='#aaff41';
+      c.globalAlpha=.66*(1-t);
+      c.beginPath();
+      for(let j=0;j<=96;j++){
+        const a=j*tau/96, d=r*(.82+.12*sin(a*9+6*t)+.16*cos(a*15-t*4)**4);
+        c.lineTo(cos(a)*d,sin(a)*d);
+      }
+      c.closePath(); c.fill(); c.stroke();
+      for(let i=0;i<(scene.quick?12:26);i++){
+        const a=i*2.4, f=(i*17%29)/29;
+        const radius=r*(.64+f*1.18);
+        const x=cos(a)*radius,y=sin(a)*radius-(16+30*f)*t*t;
+        c.globalAlpha=clamp((1-t)*2.4);
+        c.fillStyle=i%3?'#70c818':'#d5ff54';
+        c.lineWidth=1.4; c.beginPath(); c.arc(x,y,1+f*5,0,tau); c.fill(); c.stroke();
+        c.fillStyle='#efffd3'; c.beginPath(); c.arc(x-1,y-f*2,.7+f,0,tau); c.fill();
+      }
+    });
+  }
+
+  function trample(scene,p,q,amount,start) {
+    const dx=q.x-p.x, dy=q.y-p.y;
+    const bend=Math.min(78,Math.hypot(dx,dy)*.2);
+    const path=t=>[p.x+dx*t,p.y+dy*t-bend*sin(t*Math.PI)];
+    const mark=scene.mount(document.createElement('div'));
+    mark.className='js-surplus';
+    mark.textContent='Trample −'+amount;
+    scene.animate(mark,Array.from({length:17},(_,i)=>{
+      const t=i/16,[x,y]=path(t);
+      return {transform:`translate(${Math.max(62,Math.min(innerWidth-62,x))}px,${Math.max(25,y-29)}px) translate(-50%,-50%)`,
+        opacity:Math.min(1,t*7,(1-t)*7)};
+    }),start,spillTime,'linear','both');
+    scene.paint(start,spillTime,(c,t)=>{
+      c.globalCompositeOperation='lighter';
+      c.shadowColor='#ff7212'; c.shadowBlur=10;
+      c.strokeStyle='#ffaa27'; c.lineJoin='round';
+      for(let i=0;i<6;i++) {
+        const u=t-i*.056;
+        if(u<0) break;
+        const [x,y]=path(u);
+        c.save(); c.translate(x,y);
+        c.rotate(Math.atan2(dy-bend*Math.PI*cos(u*Math.PI),dx));
+        c.lineWidth=6-i*.72; c.globalAlpha=1-i/6;
+        c.beginPath(); c.moveTo(-13,-16); c.lineTo(1,0); c.lineTo(-13,16); c.stroke();
+        c.fillStyle='#ffdc7a'; gem(c,-24,-14*sin(i*23+t*6),7,1.5); c.restore();
+      }
+    });
+  }
+
+  // Practice is a local example inside the Jumpstart guide. It never changes
+  // table state or tries to infer an attack from a tap or a life adjustment.
+  function practice(battle,skill,blocked,damage) {
+    const origin=$('.js-demo-unit',battle), block=$('.js-demo-block',battle), life=$('.js-result b',battle);
+    const p=point(origin), destination=point(life), q=blocked?point(block):destination;
+    if (!p || !q) return;
+    const scene=begin(battle);
+    if (!scene) return;
+    const at=skill==='flying'?flightTime:255;
+    if (skill==='flying') {
+      const card=scene.mount(origin.cloneNode(true));
+      card.classList.add('js-demo-ghost');
+      card.style.cssText+=`;left:${p.x-p.w/2}px;top:${p.y-p.h/2}px;width:${p.w}px;height:${p.h}px`;
+      soar(scene,card,{...p,width:p.w},q,0);
+      scene.animate(origin,[{opacity:0},{opacity:0}],0,flightTime+returnTime);
+    } else scene.arc(p,q,skill==='deathtouch' && blocked?'G':'gold',0,at);
+    if (skill==='deathtouch' && blocked) venom(scene,q,at);
+    else scene.bloom(q,'gold',at,40,'strike');
+    if (skill==='trample' && blocked && damage && destination) {
+      trample(scene,q,destination,damage,at);
+      scene.bloom(destination,'R',at+spillTime,42,'strike');
+    }
+    scene.play();
+  }
+
+  function begin(battle) {
     cancel();
-    if (!enabled()) return null;
+    if (!enabled(battle)) return null;
     const quick = speed==='quick', rate = quick ? .56 : 1;
     const animations = [], paints = [], elements = [];
     let canvas, ctx, frame, start, end=0;
@@ -182,11 +356,11 @@
       el.setAttribute('aria-hidden','true');
       el.style.pointerEvents='none';
       elements.push(el);
-      document.body.append(el);
+      (battle?.closest('.w-backdrop') || document.body).append(el);
       return el;
     }
     function tick(now) {
-      if (!enabled()) return stop();
+      if (!enabled(battle)) return stop();
       const elapsed = (now-start)/rate;
       if (elapsed>=end) return stop();
       if (ctx) {
@@ -327,7 +501,7 @@
       const glow='drop-shadow(0 0 9px '+tint(key)+') brightness(1.35)';
       animate(p.el,[{filter:'none'},{filter:glow,offset:.32},{filter:'none'}],delay,350);
     }
-    const scene = { play,stop,animate,mount,arc,bloom,number,pulse,quick,rate };
+    const scene = { play,stop,animate,mount,paint,arc,bloom,number,pulse,quick,rate };
     current=scene;
     return scene;
   }
@@ -430,5 +604,5 @@
   window.addEventListener('resize',cancel);
   document.addEventListener('visibilitychange',cancel);
   document.addEventListener('keydown',e=>{ if (e.key==='Escape') cancel(); });
-  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter, signal };
+  window.CTJumpFX = { begin, cancel, enabled, point, setSpeed, tint, shatter, signal, practice, soar, venom, trample, flightTime, returnTime, spillTime };
 })();
