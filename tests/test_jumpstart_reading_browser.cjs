@@ -1,5 +1,5 @@
 // Render every local printing, including older saved decks, at hand and
-// battlefield sizes. Simulate unavailable optional images without a network.
+// battlefield sizes. Simulate unavailable card images without a network.
 'use strict';
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -61,23 +61,43 @@ const file=name=>pathToFileURL(path.resolve(__dirname,'../'+name)).href;
     console.log(report.count,'faces, smallest artwork percentage',report.art);
     assert.equal(report.count,120);
     assert.deepEqual(report.issues,[]);
-    assert.deepEqual(requests,[]);
-    await p.locator('[data-art-choice]').check();
+    const bg=el=>el.evaluate(node=>getComputedStyle(node).backgroundImage);
+    const crop=/cards\.scryfall\.io\/art_crop/;
+    assert.match(await bg(p.locator('.duel-packs [data-do=pack]').first()),crop);
+    assert.match(await bg(p.locator('#pair button span').first()),crop);
     await p.locator('#startDuel').click();
     const card=p.locator('.home .duel-hand .duel-card').first();
-    const bg=()=>card.locator('.duel-art').evaluate(el=>getComputedStyle(el).backgroundImage);
-    assert.match(await bg(),/cards\.scryfall\.io\/art_crop/);
-    assert.match(await bg(),/assets\/backgrounds/);
+    const face=card.locator('.duel-art');
+    assert.match(await bg(face),crop);
+    assert.match(await bg(face),/assets\/backgrounds/);
     assert.ok(requests.length && requests.every(url=>url.startsWith('https://cards.scryfall.io/art_crop/')));
-    await p.locator('[data-do=settings]').click();
-    await p.locator('[data-art-choice]').uncheck();
+    const save=()=>p.evaluate(()=>localStorage.getItem('ct.offline.duel.1'));
+    const before=await save();
+    await card.locator('.duel-info').click();
+    const reader=p.locator('.offline-pop .jr-paper .duel-preview');
+    assert.equal(await bg(reader),await bg(face));
+    await p.context().setOffline(true);
+    await p.waitForFunction(()=>!document.body.classList.contains('online-art'));
+    for (const el of [face,reader]) {
+      assert.doesNotMatch(await bg(el),/https:/);
+      assert.match(await bg(el),/assets\/backgrounds/);
+    }
+    await p.context().setOffline(false);
+    await p.waitForFunction(()=>document.body.classList.contains('online-art'));
+    assert.match(await bg(face),crop);
+    assert.match(await bg(reader),crop);
+    assert.equal(await save(),before);
     await p.keyboard.press('Escape');
-    assert.doesNotMatch(await bg(),/https:/);
+    // A user upgrading from the old unchecked option gets automatic art too.
+    await p.evaluate(()=>localStorage.setItem('ct.duel.art','off'));
+    await p.reload();
+    await p.locator('[data-do=resume]').click();
+    assert.match(await bg(face),crop);
     await p.setViewportSize({width:390,height:844});
     await card.locator('.duel-info').click();
     await p.locator('.offline-pop .jr-paper .duel-preview').waitFor();
     assert.ok(await p.locator('.offline-pop .jr-paper').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert.deepEqual(errors,[]);
-    console.log('PASS card sizes, optional illustration fallback, art toggle and mobile reading view');
+    console.log('PASS card sizes, automatic art, offline fallback, reconnect, resume and mobile reading view');
   } finally {await b.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

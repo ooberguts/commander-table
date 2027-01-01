@@ -31,10 +31,11 @@ body.duel {
 .duel-build > section { align-self: center; min-width:0; }
 .duel-build > aside { display: flex; flex-direction: column; gap: 12px; }
 .duel-build label { display: grid; gap: 5px; font-weight: 600; color:#e0d8bf; font-size: 13px; }
-.duel .duel-art-choice {
-  display:flex; align-items:center; gap:8px; color:var(--ink); font-size:14px; cursor:pointer;
+/* An unused URL in a custom property makes no request. Offline faces
+   show only bundled scenery. A missing crop also leaves that layer visible. */
+.duel.online-art :is(.duel-packs article,#pair button span,.duel-card,.duel-top,.duel-preview) {
+  --illustration:var(--art-crop);
 }
-.duel .duel-art-choice input { width:17px; height:17px; accent-color:#ffce62; margin:0; }
 .duel-build select { width: 100%; min-width: 0; padding: 9px; }
 .duel-build aside h2 { text-align: center; }
 .duel-build aside p { line-height: 1.45; color:var(--dim); font-size: 13px; }
@@ -44,7 +45,7 @@ body.duel {
 #pair button:hover { border-color: var(--gold); }
 #pair p { border: 1px dashed var(--edge); padding-left:16px; }
 #pair button b { margin-right:auto; font: 700 16px var(--hub-serif); }
-#pair button span { width: 56px; height: 100%; background: var(--picture) center/cover; border-radius: 4px; }
+#pair button span { width: 56px; height: 100%; background:var(--illustration,none) center/cover,var(--picture) center/cover; border-radius: 4px; }
 .duel-color { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); gap:12px; }
 .duel-color > div { text-align:center; color:var(--color); font-size:13px; }
 .duel-color button.js-term[data-term] { color:inherit; }
@@ -53,7 +54,7 @@ body.duel {
 .duel-packs [data-do=pack] {
   display:flex; position: relative; flex-direction:column; align-items:start; text-align:left; justify-content:end; gap: 3px;
   border: 1px solid #ffffff42; border-radius: 12px; padding: 10px 11px; height:clamp(145px,20vh,225px);
-  background:linear-gradient(transparent 15%,#050b16aa 64%,#050916 100%),var(--picture) center/cover;
+  background:linear-gradient(transparent 15%,#050b16aa 64%,#050916 100%),var(--illustration,none) center/cover,var(--picture) center/cover;
 }
 .duel-packs [data-do=pack]:hover { border-color: var(--gold); }
 .duel-packs [data-do=pack][aria-pressed=true] { border: 2px solid var(--gold); box-shadow: inset 0 0 15px #d59b3266; }
@@ -142,7 +143,7 @@ body.duel {
 .duel-strip .tpcard { display:block; width:clamp(54px,5vw,88px); height:auto; aspect-ratio:5/7; background:#0a0f1c40; }
 .rival .tpcard { width:var(--hand); }
 .duel-strip .tpile:hover .tpcard { outline:1px solid var(--gold); }
-.duel-top { display:flex; align-items:end; position:absolute; inset:0; padding:3px; background:linear-gradient(transparent,#080d18 95%),var(--picture) center/cover; color:#f3e4c6; font:700 11px/1.1 var(--hub-serif); overflow-wrap:anywhere; }
+.duel-top { display:flex; align-items:end; position:absolute; inset:0; padding:3px; background:linear-gradient(transparent,#080d18 95%),var(--illustration,none) center/cover,var(--picture) center/cover; color:#f3e4c6; font:700 11px/1.1 var(--hub-serif); overflow-wrap:anywhere; }
 
 /* Reserve the width of rotated creatures. Fan lands only as space runs out. */
 .duel-card { --w:min(var(--size),65cqh); position:relative; flex:none; width:var(--w); aspect-ratio:5/7; container-type:inline-size; }
@@ -186,8 +187,8 @@ body.duel {
   background:var(--picture) var(--focus,50%) center/cover;
   box-shadow:inset 0 0 0 1px #141720cc,inset 0 0 10px #0005;
 }
-.duel-card[style*="--illustration"] .duel-art {
-  background:var(--illustration) center/cover,var(--picture) var(--focus,50%) center/cover;
+.duel.online-art .duel-art {
+  background:var(--illustration,none) center/cover,var(--picture) var(--focus,50%) center/cover;
 }
 .duel-cost { display:flex; position:absolute; right:2px; top:2px; gap:1px; }
 .duel-card .pip { border:1px solid #151620bc; box-shadow:0 1px 2px #0009; font-size:clamp(9px,9.6cqw,13px); width:clamp(14px,15cqw,19px); height:clamp(14px,15cqw,19px); }

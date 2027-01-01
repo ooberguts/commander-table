@@ -1,5 +1,5 @@
 /* The computer table deliberately has no deck resolver, room or relay.
- * Card facts and default scenery are local. Art crops are opt-in. */
+ * Card facts are local. Illustrations follow the browser connection. */
 (function () {
   'use strict';
   const { esc } = UI;
@@ -45,20 +45,22 @@
   }
 
   const title = ids => ids.map(id => themes[id].theme).join(' + ');
-  const artStyle = p => `--picture:url('../assets/backgrounds/${art[p.id.slice(6)]}.webp')`;
-  let onlineArt=false;
-  try { onlineArt=localStorage.getItem('ct.duel.art')==='on'; } catch { /* offline by default */ }
-  const artChoice=()=>`<label class="duel-art-choice"><input type="checkbox" data-art-choice ${onlineArt?'checked':''}>Use Scryfall art (online)</label>`;
-  function wireArt(el) {
-    const mode=$('.duel-mode');
-    const refresh=()=>{ mode.textContent=onlineArt?'Computer duel':'Offline duel'; };
-    refresh();
-    el.querySelector('[data-art-choice]').onchange=e=>{
-      onlineArt=e.target.checked;
-      try { localStorage.setItem('ct.duel.art',onlineArt?'on':'off'); } catch { /* session only */ }
-      refresh();
-      if (state && root.classList.contains('duel-board')) render();
-    };
+  // Switch illustrations in place, including an open reader or a moving
+  // card. Changing connections must not redraw the game or interrupt a turn.
+  function syncArt() {
+    const online=navigator.onLine !== false;
+    document.body.classList.toggle('online-art',online);
+    $('.duel-mode').textContent=online?'Computer duel':'Offline duel';
+  }
+  window.addEventListener('offline',syncArt);
+  window.addEventListener('online',syncArt);
+  syncArt();
+
+  function artStyle(pack,name=pack.cover) {
+    const bg=`--picture:url('../assets/backgrounds/${art[pack.id.slice(6)]}.webp')`;
+    const id=CTJumpIndex[name]?.id;
+    if (!id || !/^[a-f0-9-]{36}$/.test(id)) return bg;
+    return bg+`;--art-crop:url('https://cards.scryfall.io/art_crop/front/${id[0]}/${id[1]}/${id}.jpg')`;
   }
 
   // Reuse the bundled scenes, with consistent landscapes for mana sources.
@@ -75,11 +77,7 @@
     const pack = themes['learn_' + scene] || decks.find(p => p.cards.some(([,n]) => n === c.name))
       || decks.find(p => p.colors === d.color);
     const focus = d.kind === 'land' ? 50 : Array.from(c.name).reduce((n,ch)=>n+ch.charCodeAt(0),0) % 88 + 6;
-    const bg=artStyle(pack) + ';--focus:' + focus + '%';
-    const id=onlineArt && CTJumpIndex[c.name]?.id;
-    if (!id || !/^[a-f0-9-]{36}$/.test(id)) return bg;
-    // A second background keeps each face illustrated if the image fails.
-    return bg+`;--illustration:url('https://cards.scryfall.io/art_crop/front/${id[0]}/${id[1]}/${id}.jpg')`;
+    return artStyle(pack,c.name)+';--focus:'+focus+'%';
   }
   const color = c => `<i class="pip c${c}" aria-label="${colors[c]}" title="${colors[c]}">${c}</i>`;
   const cost = d => d.kind === 'land' ? color(d.color) : (d.cost > 1 ? `<i class="pip generic">${d.cost - 1}</i>` : '') + color(d.color);
@@ -124,12 +122,11 @@
             <option value="rush">Fire Rush + Dawn Watch</option><option value="fangs">Midnight Fangs + Stampede</option>
             <option value="random">Surprise me</option></select></label>
           <label>Help<select id="coaching">${tipOptions()}</select></label>
-          <p id="tipSummary"></p>${artChoice()}
+          <p id="tipSummary"></p>
           <button data-do="start" class="primary" id="startDuel">Play computer</button>
           ${past ? `<button data-do="resume">Resume round ${esc(past.state.turn)} · ${esc(title(past.pair))}</button>` : ''}
         </aside>
-      </div><footer>Plays entirely on this device. No account, room or connection required. <button data-do="about">Credits</button></footer>`;
-    wireArt(root);
+      </div><footer>Plays on this device. Card art loads from Scryfall when online. <button data-do="about">Credits</button></footer>`;
     $('#versus').value = opponent;
     $('#versus').onchange = e => { opponent = e.target.value; };
     const update = () => {
@@ -367,12 +364,11 @@
     const m = modal('Table menu', `<div class="duel-tools"><button data-do="rules">How to play</button>
       <button data-do="terms">Glossary</button><button data-do="setup">Change decks</button></div>
       <p>Space advances the phase. Ctrl or ⌘ Z undoes the last move. Right-click a card for details.</p>
-      ${motion.menu()}${artChoice()}
+      ${motion.menu()}
       <h3>Playmat</h3><div class="appearance-grid background-grid">${CTAppearance.renderBackgrounds(look.background)}</div>
       <h3>Card back</h3><div class="appearance-grid cardback-grid">${CTAppearance.renderCardBacks(look.cardBack)}</div>
       <p>This look is saved for Jumpstart duels only.</p>`);
     motion.wire(m.el);
-    wireArt(m.el);
     actions(m.el, key=>{m.close(); ({setup,rules,terms:glossary})[key]();});
     m.el.addEventListener('click',e=>{
       const tile = e.target.closest('[data-appearance-id]');
@@ -420,7 +416,7 @@
     }
     if (key==='shuffle') {selected=randomPair();selection();}
     if (key==='list') cardList(themes[v]);
-    if (key==='about') modal('Credits','<p>Commander Table by Chris Call. This fan-made teaching mode is free for noncommercial use. Magic and its card names belong to Wizards of the Coast. Optional card illustrations come from Scryfall and belong to their respective artists. See the included license for terms.</p>');
+    if (key==='about') modal('Credits','<p>Commander Table by Chris Call. This fan-made teaching mode is free for noncommercial use. Magic and its card names belong to Wizards of the Coast. Card illustrations come from Scryfall and belong to their respective artists. See the included license for terms.</p>');
     if (key==='start') start();
     if (key==='resume') resume();
     if (key==='card' || key==='info') cardAction(v,key==='info');

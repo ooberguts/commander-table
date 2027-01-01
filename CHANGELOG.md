@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - [Full Jumpstart change list, screenshots and seven revised teaching lists](docs/JUMPSTART-0.131.md).
 - Choose attackers and blockers in two-player Jumpstart. Check the shared damage preview and watch numbered exchanges. Each player can apply their own result, undo it or play manually.
-- Open **i** to see an illustrated reader with a full type, labeled stats and an explanation per ability. Computer duels can opt into online Scryfall illustrations and still work with local scenery.
+- Open **i** to see an illustrated reader with a full type, labeled stats and an explanation per ability. Computer duels now show MTG illustrations from Scryfall by default. Artwork switches automatically when the connection changes.
 - Play a complete Jumpstart game against a local computer from `duel.html`. The ten teaching packs, card explanations and table backgrounds work offline.
 - Follow guided moves, switch to light hints or free play, inspect legal actions and targets, undo a move and resume an unfinished game.
 - The full table carries two selected teaching packs and your help setting into offline setup.

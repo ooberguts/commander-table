@@ -8,7 +8,7 @@
 
 - The computer and multiplayer Jumpstart tables now share a compact card design. Each face has a color frame, name, cost, illustration, type and room for a spell reminder or stats.
 - Ability icons share one row with power and toughness. **Creature** stays visible on cards with multiple abilities. Midnight Assassin shows both the blue wings and the green skull.
-- Multiplayer uses each card’s illustration. On the computer table, choose **Use Scryfall art (online)** at setup or in **☰** to load individual illustrations. With it off, the game uses the included scenery and requires no network. If an illustration fails to load, the local scenery stays visible.
+- The [computer pack picker](screenshots/jumpstart-computer.jpg) and computer duels now show each card’s MTG illustration from Scryfall by default. The included scenery covers offline play and unavailable images. Reconnecting restores the illustrations without interrupting your turn.
 - Select **i** for a larger illustration, complete type, labeled Power and Toughness and a separate explanation for each supported ability. The reader works on an opponent’s public creatures too. Select **Printed card** in multiplayer to check the original wording when an image is available.
 - Hover over a keyword, focus it with the keyboard or tap to pin its rule. Open a linked word to go deeper. Escape returns one level. Gained abilities have a dashed border.
 - Hovering over a spell in a computer duel highlights the lands that would pay for it. On narrow screens, use **i** so a floating preview never covers the card you want to select.

@@ -44,7 +44,7 @@ Follow a spell from the lands that paid for it to the battlefield. Watch two cre
 
 ## Read a creature at a glance
 
-Both tables give each card a color frame, name, mana cost and art. The illustrations in these computer duel screenshots use **Use Scryfall art (online)**. Leave it unchecked to play with the bundled scenery. Look below the art for the card type and short reminders. A creature’s power and toughness are in the bottom right. Hover to enlarge the card or tap **i** to read its rules.
+Both tables give each card a color frame, name, mana cost and art. Computer duels automatically show MTG illustrations from Scryfall online and bundled scenery offline. Look below the art for the card type and short reminders. A creature’s power and toughness are in the bottom right. Hover to enlarge the card or tap **i** to read its rules.
 
 [![Midnight Assassin in the new frame with the full card preview, two badges and a summoning sickness reminder](docs/screenshots/jumpstart-card.jpg)](docs/screenshots/jumpstart-card.jpg)
 
@@ -56,7 +56,7 @@ Midnight Assassin has **Flying** and **Deathtouch**. The blue wings flap and the
 
 ## Play offline
 
-Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. With online art off, this mode runs without an account, room, server, card lookup or installation.
+Extract the folder, double-click **`duel.html`** and press **Play computer**. The default matchup gives both players Dawn Watch + Canopy Patrol. Offline, the game uses local artwork and needs no account, server or installation.
 
 **Guided moves** highlights a choice and lets you take it with one click. **Light hints** gives reminders. **Free play** keeps the legal choices and glossary available. You can switch during a game. Undo a move or resume an unfinished game in the same browser.
 

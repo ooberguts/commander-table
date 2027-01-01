@@ -19,7 +19,7 @@ Open **`duel.html`** in the extracted folder and press **Play computer**. You ca
 
 [See a card up close](screenshots/jumpstart-card.jpg). In a computer duel, the top of each card shows its name and mana cost. The strip below the art gives the type. A spell has a short reminder. **2/3** at the bottom right of a creature means 2 power and 3 toughness. Hover over the card for a larger view or use **i** for the full rules. The type stays visible even with two abilities. The narrow strip beside the stats uses icons. Open **i** for the full creature type, labeled stats and a short explanation of each keyword. [See the phone view](screenshots/jumpstart-mobile-reader.jpg).
 
-Computer duels start with local scenery. Check **Use Scryfall art (online)** in setup or in **☰** to see each card’s own illustration. This preference stays in the browser. Online art requests go to Scryfall for visible cards. Turn it off for a completely offline game.
+The [pack picker](screenshots/jumpstart-computer.jpg), face-up cards and reader automatically use MTG illustrations from Scryfall when online. If you go offline or an image is unavailable, the included scenery keeps the card visible. Reconnect to restore the illustrations without restarting the duel.
 
 In a computer duel, hover over a badge or focus it with the keyboard to read the rule. Click, tap or press **Enter** to pin the explanation. Follow an underlined word for the next rule. **Escape** takes you back one level. Reading a badge leaves the card where it is.
 
