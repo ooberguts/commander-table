@@ -1,22 +1,6 @@
-# Commander Table 0.130.0 · Jumpstart fork
+# Commander Table 0.129.0 test copy
 
-Extract the ZIP and double-click **`index.html`**. Stay online for card data, art and multiplayer.
-
-## Solo in Sidebar at 1366 × 768
-
-1. Open **Play Jumpstart**. Hover over **Blue**, then **Control**. Pin **Green**, open **Landfall** and choose **Browse Landfall packs**. Check that four Foundations lists appear.
-2. Choose **Choose a first matchup → Both players**. Check for 40 cards and 16 lands. With **Guided lesson** selected, press **Practice solo**.
-3. Follow the cyan highlights. Double-click the indicated lands, tap the highlighted sources, cast the creature and pass. When asked to aim, hover over the attacker, press **W** and click the stand-in. Adjust its life by the amount shown.
-4. Right-click your card and select **Explain this card**. Open a definition, then follow a linked word. Escape should go back one definition. Open **Jumpstart guide → Try combat → Trample** and block with a 2/2. The example should show 16 life. Your table should be unchanged.
-5. Change **Help** to **Light hints**. On your next turn try two lands, then **Undo**. Check that the reminder updates. Choose **Free play** and check that hints disappear. Starting **Guided lesson** again should ask for confirmation.
-
-## Two players in Sidebar and Grid at 1366 × 768 and 1920 × 1080
-
-1. Open separate browsers. Each player chooses **Play Jumpstart → Choose a first matchup → Both players**. One clicks **Host a game**. The other enters the five-character room code and clicks **Join**.
-2. Pick different player colors, keep both hands and start. Check for 20 life each. In **Light hints** the reminder should only appear for the active player. Switch one table to Grid and pass the turn.
-3. Try the other two recommended decks and switch sides for a second game. Report the deck names, who went first, any mulligans and which cards mattered.
-
-## Earlier checks for 0.129.0
+Extract the ZIP and double-click index.html.
 
 1. Open a saved deck with a commander and choose Deck Builder. The commander should have a gold outline, a gold COMMANDER ribbon and a gold name, and sit first in the list. Try the Sort box: it should stay first.
 2. Click or right-click the commander. The menu should show "Remove as commander (keep in deck)" and not "Set as commander". Choose it. The ribbon should go away and the card should now be in the deck as a normal card.

@@ -60,7 +60,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
       const lands = hand.filter(d => /\bLand\b/.test(d.type)).length, cheap = hand.filter(d => /Creature/.test(d.type) && d.cmc <= 2).length;
       assert.ok(lands >= 3 && cheap >= 1 && hand.length === 7, `game ${i}: ${lands} lands, ${cheap} cheap creatures, ${hand.length} cards`);
       await page.evaluate(() => { CT.hostRecv({ t: 'op', op: { k: 'newgame' } }, CT.S.pid); });
-      await page.waitForFunction(() => CT.S.table.started && CTTutorial.active() && CT.S.me.openingDeal && CT.S.me.zones.hand.length === 7, null);
+      await page.waitForFunction(() => CT.S.me.openingDeal && CT.S.me.zones.hand.length === 7, null);
     }
 
     // 3. Again: the hidden deck is reused.

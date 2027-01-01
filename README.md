@@ -1,48 +1,12 @@
-# Commander Table · Jumpstart
+# Commander Table
 
-[![Version](https://img.shields.io/badge/Jumpstart-0.130.0-9c792f)](CHANGELOG.md) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/github/v/tag/ccall1212/commander-table?label=version&sort=semver&color=blue)](CHANGELOG.md) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
-Learn Magic with a friend on the same tabletop used for Commander. This fork adds guided games, ten teaching packs and a guide that explains the cards in front of you.
+A free, browser-based Magic: The Gathering Commander table for playing with friends online, in the spirit of Tabletop Simulator. Nothing to install and no accounts.
 
-**[Download the Jumpstart fork](https://github.com/ooberguts/commander-table/archive/refs/heads/main.zip)** · [Player guide](docs/GUIDE.md#new-to-magic-learn-to-play) · [Deck balance](docs/JUMPSTART-BALANCE.md) · [Original Commander Table](https://github.com/ccall1212/commander-table)
+**Play now:** https://ccall1212.github.io/commander-table/
 
-Extract the ZIP and open **`index.html`** in a desktop browser. No account or installation is needed. Connect to the internet for card lookups, artwork and online play.
-
-## Your first game
-
-Open **Play Jumpstart → Choose a first matchup → Both players** for Dawn Watch + Canopy Patrol. Pick a help level, then press **Practice solo**. For a simpler introduction, **Learn the game → White** starts with one color.
-
-[![The Jumpstart table during a guided attack, with the attacker, target arrow, hand and damage instructions visible](docs/screenshots/jumpstart-table.jpg)](docs/screenshots/jumpstart-table.jpg)
-
-| How much help? | What happens at the table |
-| --- | --- |
-| **Guided lesson** | Play three turns against a stand-in who passes. Follow the highlights to pay for a creature, attack and update life. Only the solo lesson arranges a teaching hand. |
-| **Light hints** | Play freely. Private reminders flag missed draws, a possible second land and summoning sickness. You decide how to resolve effects. |
-| **Free play** | Keep the guide available without prompts. |
-
-Switch between hints and free play from **Jumpstart guide** without touching your board. Starting a fresh guided lesson asks first. When playing with friends, Guided defaults to Light hints.
-
-## Screenshots
-
-Click any image for the full-size browser capture.
-
-| Pick a color and learn its strategies | Build a deck from two 20-card packs |
-| --- | --- |
-| [![Five starter decks and ability lessons](docs/screenshots/jumpstart-learn.jpg)](docs/screenshots/jumpstart-learn.jpg) | [![Jumpstart pack browser with two packs selected](docs/screenshots/jumpstart-picker.jpg)](docs/screenshots/jumpstart-picker.jpg) |
-| **Choose identical decks or take a side** | **Follow Green into Landfall** |
-| [![Recommended first matchups](docs/screenshots/jumpstart-match.jpg)](docs/screenshots/jumpstart-match.jpg) | [![Pinned Green and Landfall definitions](docs/screenshots/jumpstart-words.jpg)](docs/screenshots/jumpstart-words.jpg) |
-| **Right-click to explain a card** | **Practice deathtouch with a card from your deck** |
-| [![Mana cost, stats and linked rules text](docs/screenshots/jumpstart-explain.jpg)](docs/screenshots/jumpstart-explain.jpg) | [![Deathtouch question in the ability guide](docs/screenshots/jumpstart-guide.jpg)](docs/screenshots/jumpstart-guide.jpg) |
-| **Try blocking a creature with trample** | **Keep just the light hints** |
-| [![Interactive trample example showing how a block changes life](docs/screenshots/jumpstart-combat.jpg)](docs/screenshots/jumpstart-combat.jpg) | [![A small private reminder on the live practice table](docs/screenshots/jumpstart-hints.jpg)](docs/screenshots/jumpstart-hints.jpg) |
-
-## Playing together
-
-Both players should open this fork. One player chooses **Host a game** and sends the five-character room code. The other enters it next to **Join**. To play identical decks, both choose **Both players** or share a separate pair code such as `learn_watch+learn_canopy`. A file link from your own computer will only work there.
-
-The ten original teaching packs make 45 different decks. Each has **16 lands, 18 creatures and 6 other spells** with the same spread of mana costs. For the closest match, play identical decks and alternate who goes first. The [balance notes](docs/JUMPSTART-BALANCE.md) cover opening odds and why different matchups still need playtesting.
-
-## Commander Table
+## What it is
 
 - **Bring your deck:** paste a decklist from Moxfield or Archidekt; card data and images come from Scryfall.
 - **Play with friends:** host a game and send the invite link. Friends join from their browser, and a small relay lets the game connect on most networks.
@@ -51,15 +15,15 @@ The ten original teaching packs make 45 different decks. Each has **16 lands, 18
 
 ## Getting started
 
-1. Open `index.html`, enter your name, pick or import a deck, and press **Host a game**.
-2. Share the room code at the top left.
-3. Friends open their copy, pick a deck, enter the code, and press **Join**.
+1. Open the link above, enter your name, pick or import a deck, and press **Host a game**.
+2. Click the room code (top left) to copy an invite link and send it to your friends.
+3. They open the link, pick a deck, and press **Join**.
 
 ## More
 
 - **[Player guide](docs/GUIDE.md):** every control, shortcut and menu.
 - **[Changelog](CHANGELOG.md):** what changed in each version.
-- [Try the new features step by step](TESTING.md).
+- **[Report a bug or suggest a feature](https://github.com/ccall1212/commander-table/issues):** open an issue on GitHub.
 - **[AGENTS.md](AGENTS.md):** how the project is built, tested and released (for contributors and AI assistants).
 
 Commander Table is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

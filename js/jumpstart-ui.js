@@ -1,5 +1,5 @@
-/* Learn and Jumpstart use the same modals, art service, icons, saved decks and
- * table as Commander. Load only when someone opens a learning feature. */
+/* Jumpstart uses the existing widgets and art service. Its table and saved
+ * decks live in the standalone Jumpstart page. */
 (function (root) {
   'use strict';
 
@@ -15,7 +15,7 @@
   const pairCode = packs => packs.map(p => p.id).join('+');
   const packColors = packs => [...'WUBRG'].filter(c => packs.some(p => p.colors.includes(c))).join('');
 
-  function create({ esc, store, colors, icon, gems, artById, cardImgById, startLearning, begin, ensurePackDeck, roomCodeFrom, setJumpHelp, restartLesson }) {
+  function create({ esc, store, colors, icon, gems, artById, cardImgById, startLearning, begin, ensurePackDeck, roomCodeFrom, jumpRoom, setJumpHelp, restartLesson }) {
     const { lessons, picks, starters } = CTJumpLessons;
     const skills = byId(lessons);
     const { terms, term, rich, colors: plans } = CTGlossary;
@@ -33,7 +33,7 @@
     };
     const cover = p => p.cover || lessons.find(l => l.pack === p.id)?.example ||
       p.cards.find(c => abilities(c[1]).length)?.[1] || p.cards.find(c => CTJumpIndex[c[1]]?.kind === 'creature')?.[1] || p.cards[0][1];
-    const chip = id => `<span class="js-ability">${icon(id)}${esc(skills.get(id).name)}</span>`;
+    const chip = id => `<span class="js-ability" data-skill-icon="${esc(id)}">${icon(id)}${esc(skills.get(id).name)}</span>`;
     const skillButtons = ids => ids.map(id => `<button type="button" data-study="${id}">${chip(id)}</button>`).join('');
     const progress = () => {
       const stored = store.get(PROGRESS, []);
@@ -51,7 +51,7 @@
         <option value="hints"${mode === 'hints' ? ' selected' : ''}>Light hints</option>
         <option value="free"${mode === 'free' ? ' selected' : ''}>Free play</option></select></label>`;
     function helpSummary(mode) {
-      if (mode === 'guided') return 'Follow highlights for three solo turns. With friends, you get light hints.';
+      if (mode === 'guided') return 'Follow highlighted moves in solo play. With friends, you get light hints.';
       if (mode === 'hints') return 'Play at your pace with reminders for draws, lands and new creatures.';
       return 'No prompts. You can still open the guide at any time.';
     }
@@ -155,8 +155,11 @@
           </div>
           <div class="js-start">
             ${helpMenu('packTips', tips)}<p id="helpSummary">${helpSummary(tips)}</p>
+            <div class="js-practice">
+              <button type="button" id="packUse" class="${room ? '' : 'primary'}">Practice solo<small></small></button>
+              <a href="duel.html" class="vs-computer" id="packComputer">Play computer<small></small></a>
+            </div>
             <input type="text" id="packName" aria-label="Player name" placeholder="Your name (optional)" maxlength="24" value="${esc(name.value)}">
-            <button type="button" id="packUse" class="${room ? '' : 'primary'}">Practice solo</button>
             <button type="button" id="packPlay">Host a game</button>
             <div class="js-join"><input id="packRoom" autocomplete="off" placeholder="Room code" aria-label="Room code or invite link" value="${esc(room)}">
               <button type="button" id="packJoin" class="${room ? 'primary' : ''}">Join</button></div>
@@ -172,6 +175,13 @@
       const selected = () => chosen.map(id => packs.get(id));
       const selection = () => {
         const current = selected(), full = current.length === 2;
+        const local = $(el, '#packComputer');
+        const teaching = full && current.every(p => p.set === 'LEARN');
+        const mode = $(el, '#packTips').value;
+        local.href = 'duel.html?help=' + mode + (teaching ? '&packs=' + encodeURIComponent(chosen.join(',')) : '');
+        $(local, 'small').textContent = teaching ? 'Full duel · this deck' : current.some(p => p.set !== 'LEARN') ?
+          'Pick teaching packs' : 'Teaching packs';
+        $(el, '#packUse small').textContent = mode === 'guided' ? '3 guided turns' : 'Stand-in opponent';
         grid.querySelectorAll('.pack-tile').forEach(b => {
           const active = chosen.includes(b.dataset.pack);
           b.classList.toggle('on', active);
@@ -228,8 +238,8 @@
         if (busy || chosen.length !== 2) return;
         const rawRoom = joinRoom.value.trim();
         const targetRoom = /^[a-z0-9]{5}$/i.test(rawRoom) || /[?&#]join=/i.test(rawRoom) ? roomCodeFrom(rawRoom) : '';
-        if (role === 'client' && targetRoom.length !== 5) {
-          UI.toast('Enter the five-character room code or invite link from your host.', { kind: 'warn' });
+        if (role === 'client' && !jumpRoom(targetRoom)) {
+          UI.toast('Use a Jumpstart invite or a five-character code starting with the letter I.', { kind: 'warn' });
           joinRoom.focus(); return;
         }
         const current = selected(), mode = $(el, '#packTips').value;
@@ -273,7 +283,7 @@
           cardList(packLabel(p), p.cards, p.blurb || picks[p.id]?.blurb);
         } else if (b.id === 'packList') cardList(Deck.packsName(selected()), selected().flatMap(p => p.cards));
       });
-      $(el, '#packTips').onchange = e => { $(el, '#helpSummary').textContent = helpSummary(e.target.value); };
+      $(el, '#packTips').onchange = e => { selection(); $(el, '#helpSummary').textContent = helpSummary(e.target.value); };
       // A mirror gives both seats the same cards. The second match keeps the
       // same costs and number of colors while giving the players different plans.
       $(el, '#packMatch').onclick = () => {
@@ -445,30 +455,83 @@
               [0, 'Both creatures die. A small blocker saves the same amount of life as a 5/5 here.'],
               [2, 'You take 2. Deathtouch only changes what happens to creatures.']] },
           { id: 'trample', attacker: 'Colossal Dreadmaw', pt: '6/6', blocks: ['A 2/2', 'A 4/5', 'No block'],
+            intro:'Colossal Dreadmaw attacks you. With trample, it can assign enough damage to destroy your blocker and send the rest to you.',
             results: [[4, 'The attacker assigns 2 to the blocker and the remaining 4 to you. The blocker dies and the attacker survives.'],
               [1, 'The blocker takes 5 and dies. The attacker takes 4 and survives. Only 1 damage can trample through.'],
-              [6, 'No blocker absorbs damage. You take all 6.']] }
+              [6, 'No blocker absorbs damage. You take all 6.']] },
+          { id:'lifelink', attacker:'Mesa Unicorn', pt:'2/2', blocks:['A 1/1','A 3/3','No block'],
+            results:[[0,'The 1/1 dies. The attacker deals 2 damage and its controller gains 2 life.'],
+              [0,'The Unicorn dies but still deals 2 damage. Its controller gains 2 life.'],
+              [2,'You lose 2 life and the attacker’s controller gains 2 life.']] },
+          { id:'first-strike', attacker:'Youthful Knight', pt:'2/1', blocks:['A 2/2','A 1/3','No block'],
+            results:[[0,'First strike destroys the 2/2 before it can hit back. The Knight survives.'],
+              [0,'The 1/3 survives the first hit and deals 1 damage to the Knight. The Knight dies.'],
+              [2,'The Knight deals 2 in the first damage step. It does not deal damage again.']] },
+          { id:'double-strike', attacker:'Fencing Ace', pt:'1/1', blocks:['A 1/1','A 2/2','No block'],
+            results:[[0,'The first hit kills the blocker. The Ace stays blocked and has no trample, so no damage reaches you.'],
+              [0,'The Ace deals 1 first. Then it deals another 1 as the 2/2 hits back. Both creatures die.'],
+              [2,'The Ace deals 1 damage twice. You go from 20 to 19 to 18.']] },
+          { id:'haste', attacker:'Raging Goblin', pt:'1/1', blocks:['A 1/1','A 2/2','No block'],
+            intro:'Raging Goblin entered this turn. Haste lets it attack right away.',
+            results:[[0,'Both creatures die. Haste lets the Goblin attack this turn. It still deals 1 damage.'],
+              [0,'The Goblin dies. The blocker takes 1 damage and survives.'],
+              [1,'The Goblin deals 1 damage on the turn it entered.']] },
+          { id:'vigilance', attacker:'Standing Troops', pt:'1/4', blocks:['A 1/1','A 3/3','No block'],
+            results:[[0,'The 1/1 dies. Standing Troops stays untapped and can block next turn.'],
+              [0,'Both creatures survive. Standing Troops stays untapped.'],
+              [1,'You lose 1 life. The attacker stays ready to block on your turn.']] },
+          { id:'menace', attacker:'Cursed Minotaur', pt:'3/2', blocks:['One 4/4','Two 2/2s','No block'],
+            results:[[3,'A single creature can’t block menace, even a 4/4. You take 3 damage.'],
+              [0,'Two blockers are enough. They destroy the Minotaur. Its 3 damage can destroy one of the two blockers.'],
+              [3,'The Minotaur deals 3 damage to you.']] },
+          { id:'reach', attacker:'Wind Drake', pt:'2/2', blocks:['A ground 3/3','A 2/4 with reach','No block'],
+            intro:'Wind Drake has flying. Choose a creature that can intercept it.',
+            results:[[2,'A 3/3 without flying or reach cannot block this flyer.'],
+              [0,'Reach lets your 2/4 block the flyer. The Drake dies and your blocker survives.'],
+              [2,'Wind Drake deals 2 damage to you.']] },
+          { id:'flash', attacker:'Grizzly Bears', pt:'2/2', blocks:['Cast Wind Strider','Use a ready 2/2','No block'],
+            intro:'The Bears are attacking. You have five mana including blue. You can cast Wind Strider with flash before you choose blockers.',
+            results:[[0,'Your new 3/3 can block immediately. The Bears die. Summoning sickness does not prevent blocking.'],
+              [0,'Both 2/2 creatures die. Wind Strider stays in your hand.'],
+              [2,'You take 2. Once damage happens, casting a blocker is too late.']] }
         ];
         let scenario = situations.find(s => s.id === active) || situations[0];
+        // Flash is a spell timing example outside the ten keyword quizzes.
+        const choice = id => id==='flash' ? `<span class="js-ability" data-skill-icon="flash">${icon(id)}Flash</span>` : chip(id);
+        const attackerIcon = id => id==='flash' ? '' : icon(id==='reach' ? 'flying' : id);
         const paint = () => {
           content.innerHTML = `<div class="js-battle">
             <aside><div class="js-label">Attacker · ${scenario.pt}</div><div class="js-card">${cardImage(scenario.attacker, true)}</div><strong>${scenario.attacker}</strong></aside>
-            <div><div class="js-chips">${situations.map(s => `<button data-case="${s.id}" aria-pressed="${scenario.id === s.id}">${chip(s.id)}</button>`).join('')}</div>
-              <h3>How will you block?</h3><p>${scenario.attacker} is attacking you. The first number is ${term('power', 'power')}, the damage it deals. The second is ${term('toughness', 'toughness')}, the damage it takes to destroy it.</p>
-              <p>Choose a blocker. The attacker will deal as much damage to you as possible. No other effects apply.</p>
+            <div><div class="js-chips">${situations.map(s => `<button data-case="${s.id}" aria-pressed="${scenario.id === s.id}">${choice(s.id)}</button>`).join('')}</div>
+              <h3>How will you block?</h3>
+              <p>${scenario.intro ? rich(scenario.intro) : `${scenario.attacker} attacks you. ${rich(skills.get(scenario.id).rule)}`}</p>
+              <p class="js-demo-stats">${scenario.pt.split('/')[0]} ${term('power')} · ${scenario.pt.split('/')[1]} ${term('toughness')}</p>
               <div class="js-choices">${scenario.blocks.map((choice, i) => `<button data-block="${i}">${choice}</button>`).join('')}</div>
-              <div class="js-result js-frame" role="status"><b>20 life</b><span>Try different blocks to compare the results.</span></div>
+              <div class="js-result js-frame" role="status">
+                ${scenario.id==='lifelink' ? '<div class="js-demo-owner">Opponent · 20</div>' : ''}
+                <div class="js-demo-lane"><div class="js-demo-unit">${attackerIcon(scenario.id)} ${scenario.pt}</div>
+                  <div class="js-demo-block">Choose a block</div><b>20 life</b></div>
+                <span>Try different blocks to compare the results.</span>
+              </div>
               <small>Each example starts at 20 life and leaves your table unchanged.</small>
             </div></div>`;
         };
         paint();
         $(el, '.js-content').onclick = e => {
           const b = e.target.closest('button');
-          if (b?.dataset.case) { scenario = situations.find(s => s.id === b.dataset.case); paint(); }
+          if (b?.dataset.case) { window.CTJumpFX?.cancel(); scenario = situations.find(s => s.id === b.dataset.case); paint(); }
           if (b?.dataset.block != null) {
-            const [damage, why] = scenario.results[Number(b.dataset.block)];
+            const index=Number(b.dataset.block);
+            const [damage, why] = scenario.results[index];
             el.querySelectorAll('[data-block]').forEach(btn => btn.setAttribute('aria-pressed', b === btn));
-            $(el, '.js-result').innerHTML = `<b>20 → ${20 - damage} life</b><span>${rich(why)}</span>`;
+            const lane=$(el,'.js-battle');
+            const blocked=index<2 && (scenario.id==='trample' || !damage);
+            const intercept=scenario.id==='flash' && index===0;
+            if (scenario.id==='lifelink') $(lane,'.js-demo-owner').textContent='Opponent · 20 → 22';
+            $(lane,'.js-demo-block').textContent=intercept ? 'Wind Strider 3/3' : blocked ? b.textContent : 'Unblocked';
+            $(lane,'.js-result b').textContent=`20 → ${20 - damage} life`;
+            $(lane,'.js-result > span').innerHTML=rich(why);
+            window.CTJumpFX?.practice(lane,scenario.id,blocked,damage,index);
           }
         };
       }
